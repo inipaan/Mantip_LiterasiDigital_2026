@@ -44,7 +44,7 @@ Prototipe aplikasi web *mobile-first* (tampilan 440px) untuk layanan jasa titip 
 
 ---
 
-## 🛠️ Teknologi yang Digunakan
+## Teknologi yang Digunakan
 
 * **HTML5 & Vanilla JavaScript** (Single-file architecture)
 * **Tailwind CSS** (via CDN)
