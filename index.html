@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mantip — Jastip Mahasiswa UIN Jakarta</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+            },
+            amber: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            },
+            rose: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              500: '#F43F5E',
+              600: '#E11D48',
+              700: '#BE123C',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #E4E4E7;
+      color: #18181B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (max-width: 639px) {
+      html, body { background-color: #F4F4F5; }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background-color: #F4F4F5;
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 640px) {
+      body {
+        padding: 20px 12px;
+        background: radial-gradient(circle at top, #ECEEF1 0%, #D4D4D8 100%);
+      }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        max-height: 900px;
+        height: calc(100vh - 40px);
+        border-radius: 28px;
+        border: 1px solid #D4D4D8;
+        box-shadow: 0 24px 60px -15px rgba(24, 24, 27, 0.25);
+        overflow: hidden;
+      }
+    }
+    .scroll-area {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade { animation: fadeUp 0.2s ease-out forwards; }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop subtle corner label -->
+  <div class="hidden lg:flex fixed bottom-5 left-5 flex-col gap-1.5 z-10 max-w-[230px]">
+    <div class="bg-white/90 backdrop-blur border border-zinc-200 rounded-2xl p-3 shadow-sm">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+        <span class="text-xs font-bold text-zinc-900">Prototipe Mantip</span>
+      </div>
+      <p class="text-[11px] text-zinc-500 leading-relaxed">Tampilan mobile-first 440px untuk kemudahan perekaman video demo alur PPT.</p>
+      <button onclick="openResetConfirm()" class="mt-2 w-full py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[11px] font-semibold transition-colors">
+        Reset Demo
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= APP SHELL (MAX 440px) ================= -->
+  <div class="app-shell" id="app-shell">
+    <!-- Dynamic App Content injected here -->
+    <div id="app-root" class="flex flex-col flex-1 min-h-0"></div>
+  </div>
+
+  <!-- ================= MODAL / DRAWER LAYER ================= -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-900/55 backdrop-blur-[2px] sm:p-4" onclick="handleModalBackdrop(event)">
+    <div id="modal-card" class="w-full max-w-[440px] max-h-[88vh] bg-white rounded-t-3xl sm:rounded-2xl border border-zinc-200 shadow-2xl flex flex-col overflow-hidden anim-fade">
+      <div class="px-4 py-3.5 border-b border-zinc-200 flex items-center justify-between shrink-0 bg-white">
+        <h3 id="modal-title" class="text-sm font-bold text-zinc-900">Judul</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-500 transition-colors" aria-label="Tutup">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="p-4 overflow-y-auto space-y-3.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toast-root" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-full max-w-[400px] px-4 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & UIN JAKARTA DATA
+    // =========================================================================
+    const STORAGE_KEY = 'mantip_state_v1';
+
+    const LOKASI_LIST = ['Pindor', 'Food Court', 'Triguna', 'Kantin'];
+
+    const FAKULTAS_PRODI = {
+      'FST': ['Matematika', 'Sistem Informasi', 'Teknik Informatika', 'Teknik Pertambangan', 'Biologi', 'Kimia', 'Fisika', 'Agribisnis'],
+      'FITK': ['Pendidikan Bahasa Inggris (PBI)', 'Pendidikan Agama Islam', 'Pendidikan Matematika', 'PGMI', 'Manajemen Pendidikan'],
+      'FEB': ['Manajemen', 'Akuntansi', 'Ekonomi Pembangunan', 'Ekonomi Syariah', 'Perbankan Syariah'],
+      'FAH': ['Bahasa dan Sastra Arab', 'Sastra Inggris', 'Sejarah dan Peradaban Islam', 'Ilmu Perpustakaan'],
+      'FU': ['Ilmu Al-Qur\'an dan Tafsir', 'Ilmu Hadis', 'Aqidah dan Filsafat Islam', 'Studi Agama-Agama', 'Filsafat'],
+      'FSH': ['Ilmu Hukum', 'Hukum Keluarga', 'Hukum Ekonomi Syariah', 'Perbandingan Mazhab'],
+      'FDIKOM': ['Komunikasi dan Penyiaran Islam', 'Jurnalistik', 'Bimbingan Penyuluhan Islam', 'Pengembangan Masyarakat Islam'],
+      'FISIP': ['Ilmu Politik', 'Hubungan Internasional', 'Sosiologi'],
+      'FPSI': ['Psikologi'],
+      'FK': ['Pendidikan Dokter'],
+      'FIKES': ['Kesehatan Masyarakat', 'Farmasi', 'Ilmu Keperawatan'],
+    };
+
+    const TITIK_KUMPUL_LIST = [
+      'Lobi FST',
+      'Selasar Perpustakaan',
+      'Pos Satpam Utama',
+      'Area Parkiran',
+      'Area Beringin',
+    ];
+
+    const QUICK_KELAS_CHIPS = [
+      'FST Ruang A.609',
+      'FST Ruang B.605',
+      'Gedung FITK',
+      'Gedung FEB',
+    ];
+
+    // =========================================================================
+    // SVG GENERATORS (LOGO, KTM, NOTA, BUKTI SAMPAI, QRIS)
+    // =========================================================================
+    function svgLogo(size = 36) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
+          <rect width="48" height="48" rx="14" fill="#059669"/>
+          <path d="M14 19C14 17.8954 14.8954 17 16 17H32C33.1046 17 34 17.8954 34 19V33C34 35.2091 32.2091 37 30 37H18C15.7909 37 14 35.2091 14 33V19Z" fill="white"/>
+          <path d="M19 17V14C19 11.2386 21.2386 9 24 9C26.7614 9 29 11.2386 29 14V17" stroke="white" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="20" cy="25" r="2" fill="#059669"/>
+          <circle cx="28" cy="25" r="2" fill="#059669"/>
+          <path d="M20.5 30C21.5 31.2 22.7 31.8 24 31.8C25.3 31.8 26.5 31.2 27.5 30" stroke="#059669" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function svgVerifiedBadge(size = 14) {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" class="shrink-0" title="Mahasiswa Terverifikasi">
+        <circle cx="12" cy="12" r="10" fill="#059669"/>
+        <path d="M8 12.2L10.8 15L16.2 9.5" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function svgKTM(nama, nim, fakultas, prodi, angkatan) {
+      const safeNama = escapeHtml(nama || 'Mahasiswa UIN');
+      const safeNim = escapeHtml(nim || '11260910000042');
+      const safeFak = escapeHtml(fakultas || 'FST');
+      const safeProdi = escapeHtml(prodi || 'Sistem Informasi');
+      const safeAngk = escapeHtml(angkatan || '2026');
+      return `
+        <svg viewBox="0 0 360 215" class="w-full h-auto rounded-xl border border-zinc-200 shadow-sm bg-white" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="ktmGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#064E3B"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="215" rx="14" fill="#FFFFFF"/>
+          <rect width="360" height="58" rx="14" fill="url(#ktmGrad)"/>
+          <rect y="40" width="360" height="18" fill="url(#ktmGrad)"/>
+          <circle cx="34" cy="29" r="16" fill="white" fill-opacity="0.2"/>
+          <text x="34" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="white" font-family="Inter, sans-serif">UIN</text>
+          <text x="60" y="25" font-size="10" font-weight="600" fill="#D1FAE5" font-family="Inter, sans-serif">KARTU TANDA MAHASISWA (SIMULASI)</text>
+          <text x="60" y="42" font-size="13" font-weight="800" fill="white" font-family="Inter, sans-serif">UIN Syarif Hidayatullah Jakarta</text>
+          <!-- Photo placeholder -->
+          <rect x="20" y="76" width="76" height="96" rx="8" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+          <circle cx="58" cy="110" r="16" fill="#059669" fill-opacity="0.25"/>
+          <path d="M32 156C32 140 44 134 58 134C72 134 84 140 84 156" fill="#059669" fill-opacity="0.25"/>
+          <!-- Details -->
+          <text x="112" y="92" font-size="9" font-weight="600" fill="#71717A" font-family="Inter, sans-serif">NAMA LENGKAP</text>
+          <text x="112" y="108" font-size="14" font-weight="800" fill="#18181B" font-family="Inter, sans-serif">${safeNama}</text>
+          <text x="112" y="128" font-size="9" font-weight="600" fill="#71717A" font-family="Inter, sans-serif">NOMOR INDUK MAHASISWA</text>
+          <text x="112" y="143" font-size="13" font-weight="700" fill="#059669" font-family="monospace">${safeNim}</text>
+          <text x="112" y="162" font-size="9" font-weight="600" fill="#71717A" font-family="Inter, sans-serif">FAKULTAS / PRODI</text>
+          <text x="112" y="176" font-size="11" font-weight="700" fill="#27272A" font-family="Inter, sans-serif">${safeFak} — ${safeProdi} (${safeAngk})</text>
+          <rect x="20" y="186" width="320" height="16" rx="4" fill="#F4F4F5"/>
+          <text x="180" y="197" text-anchor="middle" font-size="8.5" font-weight="600" fill="#71717A" font-family="Inter, sans-serif">DOKUMEN SIMULASI PROTOTIPE MANTIP • BUKAN KTM ASLI</text>
+        </svg>
+      `;
+    }
+
+    function svgNota(lokasi, item, hargaRiil, biayaJasa) {
+      const total = Number(hargaRiil || 0);
+      const tgl = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const jam = nowTimeStr();
+      return `
+        <svg viewBox="0 0 280 190" class="w-full h-auto rounded-xl border border-zinc-200 bg-white" xmlns="http://www.w3.org/2000/svg">
+          <rect width="280" height="190" rx="10" fill="#FFFDF7"/>
+          <text x="140" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#18181B" font-family="monospace">NOTA WARUNG (SIMULASI)</text>
+          <text x="140" y="38" text-anchor="middle" font-size="9.5" fill="#52525B" font-family="monospace">${escapeHtml(lokasi)} • UIN Jakarta</text>
+          <text x="140" y="51" text-anchor="middle" font-size="8.5" fill="#71717A" font-family="monospace">${tgl} | ${jam} WIB</text>
+          <line x1="18" y1="60" x2="262" y2="60" stroke="#A1A1AA" stroke-dasharray="3 3"/>
+          <text x="20" y="80" font-size="10" font-weight="700" fill="#18181B" font-family="monospace">1x ${escapeHtml((item || '').slice(0, 22))}</text>
+          <text x="260" y="80" text-anchor="end" font-size="10" font-weight="700" fill="#18181B" font-family="monospace">${formatRp(total)}</text>
+          <text x="20" y="98" font-size="9" fill="#52525B" font-family="monospace">Biaya Jasa Titip</text>
+          <text x="260" y="98" text-anchor="end" font-size="9" fill="#52525B" font-family="monospace">${formatRp(biayaJasa)}</text>
+          <line x1="18" y1="112" x2="262" y2="112" stroke="#18181B" stroke-width="1"/>
+          <text x="20" y="130" font-size="11" font-weight="800" fill="#18181B" font-family="monospace">TOTAL BAYAR</text>
+          <text x="260" y="130" text-anchor="end" font-size="11" font-weight="800" fill="#059669" font-family="monospace">${formatRp(total + Number(biayaJasa || 0))}</text>
+          <rect x="20" y="146" width="240" height="28" rx="6" fill="#ECFDF5"/>
+          <text x="140" y="164" text-anchor="middle" font-size="9" font-weight="700" fill="#047857" font-family="Inter, sans-serif">TERVERIFIKASI OLEH JASTIPER</text>
+        </svg>
+      `;
+    }
+
+    function svgBuktiSampai(titikTemu) {
+      return `
+        <svg viewBox="0 0 320 120" class="w-full h-auto rounded-xl border border-zinc-200 bg-emerald-50" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="120" rx="10" fill="#ECFDF5"/>
+          <circle cx="54" cy="60" r="28" fill="#059669" fill-opacity="0.14"/>
+          <path d="M54 40C46.268 40 40 46.268 40 54C40 64.5 54 78 54 78C54 78 68 64.5 68 54C68 46.268 61.732 40 54 40Z" fill="#059669"/>
+          <circle cx="54" cy="54" r="5" fill="white"/>
+          <text x="98" y="48" font-size="10" font-weight="700" fill="#059669" font-family="Inter, sans-serif">BUKTI KEDATANGAN (SIMULASI)</text>
+          <text x="98" y="68" font-size="13" font-weight="800" fill="#18181B" font-family="Inter, sans-serif">${escapeHtml(titikTemu)}</text>
+          <text x="98" y="86" font-size="10" fill="#52525B" font-family="Inter, sans-serif">Pukul ${nowTimeStr()} WIB • Menunggu serah terima</text>
+        </svg>
+      `;
+    }
+
+    function svgQRIS(nominal) {
+      return `
+        <svg viewBox="0 0 180 180" class="w-44 h-44 mx-auto rounded-xl border border-zinc-200 bg-white p-2" xmlns="http://www.w3.org/2000/svg">
+          <rect width="180" height="180" fill="white"/>
+          <!-- Finder patterns -->
+          <rect x="12" y="12" width="42" height="42" rx="6" fill="#18181B"/>
+          <rect x="19" y="19" width="28" height="28" rx="4" fill="white"/>
+          <rect x="25" y="25" width="16" height="16" rx="2" fill="#18181B"/>
+
+          <rect x="126" y="12" width="42" height="42" rx="6" fill="#18181B"/>
+          <rect x="133" y="19" width="28" height="28" rx="4" fill="white"/>
+          <rect x="139" y="25" width="16" height="16" rx="2" fill="#18181B"/>
+
+          <rect x="12" y="126" width="42" height="42" rx="6" fill="#18181B"/>
+          <rect x="19" y="133" width="28" height="28" rx="4" fill="white"/>
+          <rect x="25" y="139" width="16" height="16" rx="2" fill="#18181B"/>
+
+          <!-- Modules -->
+          <rect x="66" y="16" width="10" height="10" fill="#059669"/>
+          <rect x="82" y="16" width="10" height="22" fill="#18181B"/>
+          <rect x="98" y="24" width="16" height="10" fill="#18181B"/>
+          <rect x="66" y="38" width="12" height="12" fill="#18181B"/>
+          <rect x="104" y="42" width="10" height="16" fill="#059669"/>
+
+          <rect x="16" y="68" width="14" height="10" fill="#18181B"/>
+          <rect x="38" y="68" width="10" height="22" fill="#18181B"/>
+          <rect x="16" y="88" width="14" height="14" fill="#059669"/>
+          <rect x="16" y="108" width="28" height="8" fill="#18181B"/>
+
+          <rect x="60" y="64" width="60" height="24" rx="5" fill="#059669"/>
+          <text x="90" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="white" font-family="Inter, sans-serif">QRIS</text>
+
+          <rect x="60" y="98" width="14" height="14" fill="#18181B"/>
+          <rect x="82" y="96" width="16" height="10" fill="#18181B"/>
+          <rect x="106" y="98" width="14" height="24" fill="#059669"/>
+          <rect x="130" y="68" width="14" height="18" fill="#18181B"/>
+          <rect x="150" y="72" width="14" height="10" fill="#059669"/>
+          <rect x="130" y="96" width="34" height="12" fill="#18181B"/>
+
+          <rect x="66" y="126" width="12" height="18" fill="#18181B"/>
+          <rect x="86" y="120" width="14" height="14" fill="#18181B"/>
+          <rect x="74" y="152" width="26" height="12" fill="#059669"/>
+          <rect x="110" y="132" width="24" height="10" fill="#18181B"/>
+          <rect x="142" y="122" width="22" height="22" fill="#18181B"/>
+          <rect x="112" y="150" width="18" height="14" fill="#18181B"/>
+          <rect x="142" y="152" width="22" height="12" fill="#059669"/>
+        </svg>
+        <div class="text-center mt-2 text-[11px] font-bold text-emerald-700">Mantip • QRIS Simulasi</div>
+        <div class="text-center mt-0.5 text-xs text-zinc-500">Total yang harus dibayar</div>
+        <div class="text-center text-lg font-extrabold text-zinc-900">${formatRp(nominal)}</div>
+      `;
+    }
+
+    // =========================================================================
+    // INITIAL SEED STATE
+    // =========================================================================
+    function createInitialState() {
+      const demoUsers = [
+        {
+          id: 'u-raka',
+          namaPanggilan: 'Raka',
+          nim: '11240910000018',
+          wa: '081234560018',
+          email: 'raka@mhs.uinjkt.ac.id',
+          password: '1234',
+          fakultas: 'FST',
+          prodi: 'Matematika',
+          angkatan: '2024',
+          showAngkatan: false,
+          role: 'penitip',
+          verified: true,
+          verificationStatus: 'verified',
+          ktmType: 'simulasi',
+          ktmDataUrl: null,
+          ratingPenitip: 4.8,
+          ratingJastiper: 4.8,
+          transaksiSukses: 9,
+          frozen: false,
+          ulasan: [
+            { dari: 'Nadia', peran: 'Jastiper', bintang: 5, komentar: 'Cepat membalas dan tepat waktu di depan ruang kelas.' },
+          ],
+        },
+        {
+          id: 'u-nadia',
+          namaPanggilan: 'Nadia',
+          nim: '11230930000041',
+          wa: '085712340041',
+          email: 'nadia@mhs.uinjkt.ac.id',
+          password: '1234',
+          fakultas: 'FST',
+          prodi: 'Sistem Informasi',
+          angkatan: '2023',
+          showAngkatan: true,
+          role: 'jastiper',
+          verified: true,
+          verificationStatus: 'verified',
+          ktmType: 'simulasi',
+          ktmDataUrl: null,
+          ratingPenitip: 4.9,
+          ratingJastiper: 4.9,
+          transaksiSukses: 14,
+          frozen: false,
+          ulasan: [
+            { dari: 'Raka', peran: 'Penitip', bintang: 5, komentar: 'Amanah, nota sesuai harga asli warung!' },
+          ],
+        },
+      ];
+
+      return {
+        authScreen: 'landing', // 'landing' | 'login' | 'register' | 'verify' | 'app'
+        regStep: 1,
+        regDraft: {
+          nim: '',
+          wa: '',
+          email: '',
+          password: '',
+          namaPanggilan: '',
+          fakultas: 'FST',
+          prodi: 'Sistem Informasi',
+          angkatan: '2026',
+          showAngkatan: false,
+          role: 'penitip',
+          ktmType: null,
+          ktmDataUrl: null,
+          agree: false,
+        },
+        currentUserId: null,
+        pendingUserId: null,
+        users: demoUsers,
+        activeTab: 'beranda', // 'beranda' | 'pesanan' | 'profil' | 'detail'
+        homeBoard: 'jastip', // 'jastip' | 'titipan' | 'oper'
+        filterLokasi: 'Semua',
+        selectedOrderId: null,
+        orderSubTab: 'status', // 'status' | 'chat'
+        profileSubTab: 'publik', // 'publik' | 'privat'
+        demoChecklist: {
+          reg: false,
+          verify: false,
+          create: false,
+          deal: false,
+          bought: false,
+          payPin: false,
+          rating: false,
+        },
+        openJastip: [
+          {
+            id: 'oj-1',
+            jastiper: { id: 'u-nadia', nama: 'Nadia', fakultas: 'FST', prodi: 'Sistem Informasi', verified: true, rating: 4.9, transaksi: 14 },
+            lokasi: 'Food Court',
+            jamAktif: '12:15',
+            sisaSlot: 3,
+            maxSlot: 4,
+            batasMinuman: 'Maks. 2 minuman gelas',
+            rute: 'Gedung FST / Perpustakaan',
+            opsiTarif: 'Rp1.000–Rp2.000',
+            biayaJasa: 2000,
+            catatan: 'Lagi di Food Court, balik langsung ke FST lantai 6.',
+            menus: [
+              { nama: 'Ayam Geprek Sambal Bawang', harga: 16000 },
+              { nama: 'Soto Ayam Lamongan', harga: 15000 },
+              { nama: 'Es Teh Manis Jumbo', harga: 5000 },
+            ],
+          },
+          {
+            id: 'oj-2',
+            jastiper: { id: 'u-nadia', nama: 'Nadia', fakultas: 'FST', prodi: 'Sistem Informasi', verified: true, rating: 4.9, transaksi: 14 },
+            lokasi: 'Pindor',
+            jamAktif: '12:30',
+            sisaSlot: 2,
+            maxSlot: 3,
+            batasMinuman: 'Maks. 2 minuman gelas',
+            rute: 'Lobi FST & Depan Kelas',
+            opsiTarif: 'Rp3.000–Rp4.000',
+            biayaJasa: 3000,
+            catatan: 'Bisa antar langsung ke depan ruang kelas area FST.',
+            menus: [
+              { nama: 'Nasi Goreng Tek-Tek Pindor', harga: 15000 },
+              { nama: 'Seblak Ceker Level 2', harga: 15000 },
+            ],
+          },
+          {
+            id: 'oj-3',
+            jastiper: { id: 'u-dimas', nama: 'Dimas', fakultas: 'FST', prodi: 'Teknik Informatika', verified: true, rating: 4.8, transaksi: 11 },
+            lokasi: 'Triguna',
+            jamAktif: '12:45',
+            sisaSlot: 2,
+            maxSlot: 3,
+            batasMinuman: 'Maks. 3 minuman gelas',
+            rute: 'Selasar Perpustakaan',
+            opsiTarif: 'Rp1.000–Rp2.000',
+            biayaJasa: 2000,
+            catatan: 'Numpang lewat Triguna sehabis praktikum.',
+            menus: [
+              { nama: 'Mie Goreng Jawa', harga: 14000 },
+              { nama: 'Es Jeruk Peras', harga: 6000 },
+            ],
+          },
+          {
+            id: 'oj-4',
+            jastiper: { id: 'u-salsa', nama: 'Salsa', fakultas: 'FITK', prodi: 'Pendidikan Bahasa Inggris (PBI)', verified: true, rating: 4.9, transaksi: 8 },
+            lokasi: 'Kantin',
+            jamAktif: '13:00',
+            sisaSlot: 3,
+            maxSlot: 3,
+            batasMinuman: 'Maks. 2 minuman gelas',
+            rute: 'Gedung FITK',
+            opsiTarif: 'Titip Sukarela (Rp0)',
+            biayaJasa: 0,
+            catatan: 'Sekalian beli makan siang, titip sukarela aja.',
+            menus: [
+              { nama: 'Nasi Kuning Ayam Suwir', harga: 13000 },
+              { nama: 'Roti Bakar Cokelat Keju', harga: 12000 },
+            ],
+          },
+        ],
+        papanTitipan: [
+          {
+            id: 'pt-1',
+            penitip: { id: 'u-raka', nama: 'Raka', fakultas: 'FST', prodi: 'Matematika', verified: true, rating: 4.8, transaksi: 9 },
+            lokasi: 'Pindor',
+            pesanan: 'Nasi Goreng Tanpa Pedas',
+            catatan: 'Telur dadar, kerupuk dipisah ya',
+            estimasi: 15000,
+            toleransi: 2000,
+            tipeSerahTerima: 'kelas',
+            detailLokasi: 'FST Ruang A.609',
+            biayaJasa: 3000,
+            metodeBayar: 'QRIS',
+            batasAmbil: '12:15',
+          },
+        ],
+        operPesanan: [
+          {
+            id: 'op-1',
+            lokasi: 'Pindor',
+            pesanan: 'Mie Ayam Bakso Pindor',
+            hargaModal: 15000,
+            hargaOper: 12000,
+            titikAmbil: 'Selasar Perpustakaan',
+            jastiper: { nama: 'Dimas', fakultas: 'FST', prodi: 'Teknik Informatika', rating: 4.8 },
+            catatan: 'Sudah dibungkus rapi, Penitip sebelumnya mendadak rapat himpunan.',
+          },
+        ],
+        orders: [],
+      };
+    }
+
+    let state = loadState();
+    let liveTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getCurrentUser() {
+      return state.users.find((u) => u.id === state.currentUserId) || null;
+    }
+
+    function getPendingUser() {
+      return state.users.find((u) => u.id === state.pendingUserId) || null;
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function formatRp(n) {
+      return 'Rp' + Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function maskText(str, head = 4, tail = 4) {
+      const s = String(str || '');
+      if (s.length <= head + tail) return '••••';
+      return s.slice(0, head) + '••••' + s.slice(-tail);
+    }
+
+    function nowTimeStr() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    function genPin() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function demoDoneCount() {
+      return Object.values(state.demoChecklist).filter(Boolean).length;
+    }
+
+    function markDemo(key) {
+      if (!state.demoChecklist[key]) {
+        state.demoChecklist[key] = true;
+        saveState();
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      const cls =
+        type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'warning'
+          ? 'bg-amber-600 text-white'
+          : 'bg-zinc-900 text-white';
+      el.className = `${cls} px-3.5 py-2.5 rounded-xl text-xs font-semibold shadow-lg pointer-events-auto anim-fade flex items-center gap-2`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0"></span><span>${escapeHtml(msg)}</span>`;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-root').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').classList.add('hidden');
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === 'modal-root') closeModal();
+    }
+
+    function clearLiveTimer() {
+      if (liveTimer) {
+        clearInterval(liveTimer);
+        liveTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // MAIN RENDER DISPATCHER
+    // =========================================================================
+    function render() {
+      clearLiveTimer();
+      const root = document.getElementById('app-root');
+
+      if (state.authScreen === 'landing') {
+        root.innerHTML = renderLanding();
+      } else if (state.authScreen === 'login') {
+        root.innerHTML = renderLogin();
+      } else if (state.authScreen === 'register') {
+        root.innerHTML = renderRegister();
+      } else if (state.authScreen === 'verify') {
+        root.innerHTML = renderVerifyStatus();
+      } else {
+        const user = getCurrentUser();
+        if (!user) {
+          state.authScreen = 'landing';
+          saveState();
+          root.innerHTML = renderLanding();
+          return;
+        }
+        root.innerHTML = renderAppShell(user);
+        if (state.activeTab === 'detail') {
+          startOrderTimers();
+        }
+      }
+    }
+
+    // =========================================================================
+    // ALUR 1: LANDING, LOGIN, REGISTER (3 STEPS), VERIFIKASI ADMIN
+    // =========================================================================
+    function renderLanding() {
+      return `
+        <div class="flex flex-col flex-1 justify-between bg-white overflow-y-auto">
+          <!-- Header Ringkas -->
+          <div class="px-5 h-16 border-b border-zinc-100 flex items-center justify-between shrink-0 bg-white sticky top-0 z-10">
+            <div class="flex items-center gap-2.5">
+              ${svgLogo(30)}
+              <span class="font-extrabold text-base tracking-tight text-[#111827]">Mantip</span>
+            </div>
+            <button onclick="goLogin()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-[#111827] hover:bg-[#F4F5F6] transition-colors">
+              Masuk
+            </button>
+          </div>
+
+          <!-- Hero Section Terpusat & Minimalis -->
+          <div class="flex-1 flex flex-col items-center justify-center text-center px-6 py-12 space-y-6">
+            ${svgLogo(58)}
+            <div class="space-y-3 max-w-[320px]">
+              <h1 class="text-3xl font-extrabold tracking-tight text-[#111827] leading-[1.15]">
+                Titip makan sesama mahasiswa UIN Jakarta.
+              </h1>
+              <p class="text-sm text-zinc-500 leading-relaxed">
+                Layanan jastip kampus untuk area Pindor, Food Court, Triguna, dan Kantin.
+              </p>
+            </div>
+
+            <div class="w-full max-w-[320px] space-y-2.5 pt-2">
+              <button onclick="goRegister()" class="w-full py-3.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                Daftar Mahasiswa
+              </button>
+              <button onclick="goLogin()" class="w-full py-3.5 rounded-xl bg-[#F4F5F6] hover:bg-zinc-200/80 border border-zinc-200 text-[#111827] text-sm font-bold transition-colors">
+                Masuk Akun Demo
+              </button>
+            </div>
+          </div>
+
+          <!-- Footer Sederhana -->
+          <footer class="px-5 py-5 text-center text-[11px] text-zinc-400 border-t border-zinc-100">
+            © Mantip · UIN Syarif Hidayatullah Jakarta
+          </footer>
+        </div>
+      `;
+    }
+
+    function goLanding() { state.authScreen = 'landing'; saveState(); render(); }
+    function goLogin() { state.authScreen = 'login'; saveState(); render(); }
+    function goRegister() { state.authScreen = 'register'; state.regStep = 1; saveState(); render(); }
+
+    function quickDemoLogin(userId) {
+      state.currentUserId = userId;
+      state.authScreen = 'app';
+      state.activeTab = 'beranda';
+      saveState();
+      const u = getCurrentUser();
+      showToast(`Masuk sebagai ${u.namaPanggilan} (${u.role === 'penitip' ? 'Penitip' : 'Jastiper'})`);
+      render();
+    }
+
+    function renderLogin() {
+      return `
+        <div class="flex flex-col flex-1 bg-white">
+          <div class="px-4 h-14 border-b border-zinc-200 flex items-center gap-3 shrink-0">
+            <button onclick="goLanding()" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-600">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <span class="font-bold text-sm text-zinc-900">Masuk Akun</span>
+          </div>
+          <form onsubmit="submitLogin(event)" class="p-5 space-y-4 flex-1 overflow-y-auto">
+            <div class="flex items-center gap-2.5 pb-1">
+              ${svgLogo(36)}
+              <div>
+                <div class="font-extrabold text-base text-zinc-900">Selamat datang kembali</div>
+                <div class="text-xs text-zinc-500">Gunakan NIM / email kampus &amp; kata sandi</div>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">NIM atau Email Kampus</label>
+              <input id="login-id" type="text" required placeholder="Contoh: raka@mhs.uinjkt.ac.id" class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 border border-zinc-200 rounded-xl outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Kata Sandi</label>
+              <input id="login-pass" type="password" required placeholder="Minimal 4 karakter" class="w-full px-3.5 py-2.5 text-sm bg-zinc-50 border border-zinc-200 rounded-xl outline-none focus:border-emerald-600 focus:bg-white" />
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+              Masuk ke Mantip
+            </button>
+            <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-[11px] text-zinc-600 space-y-1">
+              <div class="font-bold text-zinc-800">Akun Demo:</div>
+              <div>• Raka (Penitip): <span class="font-mono">raka@mhs.uinjkt.ac.id</span> / sandi <span class="font-mono">1234</span></div>
+              <div>• Nadia (Jastiper): <span class="font-mono">nadia@mhs.uinjkt.ac.id</span> / sandi <span class="font-mono">1234</span></div>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function submitLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('login-id').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      const found = state.users.find(
+        (u) => (u.nim === id || (u.email || '').toLowerCase() === id || u.namaPanggilan.toLowerCase() === id) && u.password === pass
+      );
+      if (!found) {
+        showToast('NIM/email atau kata sandi tidak cocok.', 'error');
+        return;
+      }
+      state.currentUserId = found.id;
+      state.authScreen = 'app';
+      state.activeTab = 'beranda';
+      saveState();
+      showToast(`Berhasil masuk sebagai ${found.namaPanggilan}!`);
+      render();
+    }
+
+    // ---- Registrasi 3 Langkah ----
+    function renderRegister() {
+      const d = state.regDraft;
+      const step = state.regStep;
+      const prodiOptions = FAKULTAS_PRODI[d.fakultas] || FAKULTAS_PRODI['FST'];
+
+      let stepHtml = '';
+      if (step === 1) {
+        stepHtml = `
+          <div class="space-y-4 anim-fade">
+            <div class="p-3 rounded-xl bg-zinc-100 border border-zinc-200 flex items-start gap-2.5">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2.2" class="shrink-0 mt-0.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <p class="text-[11px] text-zinc-700 leading-relaxed">
+                <strong>Data Privat (Tidak Ditampilkan Publik):</strong> Data ini hanya untuk verifikasi admin. Berdasarkan survei mahasiswa (N=23), <strong>87% menolak NIM lengkap tampil publik</strong> dan <strong>52% menyembunyikan nomor WA</strong>.
+              </p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">NIM Lengkap *</label>
+              <input id="reg-nim" type="text" inputmode="numeric" value="${escapeHtml(d.nim)}" oninput="updateDraft('nim', this.value)" placeholder="Contoh: 11260910000042" class="w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Nomor WhatsApp Aktif *</label>
+              <input id="reg-wa" type="tel" value="${escapeHtml(d.wa)}" oninput="updateDraft('wa', this.value)" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Email Kampus (opsional)</label>
+              <input id="reg-email" type="email" value="${escapeHtml(d.email)}" oninput="updateDraft('email', this.value)" placeholder="nama@mhs.uinjkt.ac.id" class="w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Kata Sandi *</label>
+              <input id="reg-pass" type="password" value="${escapeHtml(d.password)}" oninput="updateDraft('password', this.value)" placeholder="Minimal 4 karakter" class="w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+            </div>
+            <button onclick="nextRegStep1()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+              Lanjut ke Profil Publik
+            </button>
+          </div>
+        `;
+      } else if (step === 2) {
+        stepHtml = `
+          <div class="space-y-4 anim-fade">
+            <!-- Live Preview Kartu Profil Publik -->
+            <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Live Preview Profil Publik</span>
+                <span class="text-[10px] font-semibold text-zinc-500 flex items-center gap-1">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  NIM &amp; WA disembunyikan
+                </span>
+              </div>
+              <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-emerald-100">
+                <div class="w-10 h-10 rounded-full bg-zinc-900 text-white font-bold flex items-center justify-center text-sm shrink-0" id="prev-avatar">
+                  ${escapeHtml((d.namaPanggilan || 'M')[0].toUpperCase())}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-sm text-zinc-900 truncate" id="prev-nama">${escapeHtml(d.namaPanggilan || 'Nama Panggilan')}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-[9px] font-bold border border-amber-200">Menunggu</span>
+                  </div>
+                  <div class="text-xs text-zinc-500 truncate" id="prev-meta">
+                    ${escapeHtml(d.fakultas)} • ${escapeHtml(d.prodi)}${d.showAngkatan ? ' • ' + escapeHtml(d.angkatan) : ''}
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-xs font-bold text-zinc-800">Baru</div>
+                  <div class="text-[10px] text-zinc-400">★ —</div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Nama Panggilan (Tampil Publik) *</label>
+              <input id="reg-nama" type="text" value="${escapeHtml(d.namaPanggilan)}" oninput="updateDraftLive('namaPanggilan', this.value)" placeholder="Contoh: Aulia" class="w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">Fakultas</label>
+                <select id="reg-fak" onchange="changeRegFakultas(this.value)" class="w-full px-3 py-2.5 text-sm bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600">
+                  ${Object.keys(FAKULTAS_PRODI).map((f) => `<option value="${f}" ${d.fakultas === f ? 'selected' : ''}>${f}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-zinc-700 mb-1">Angkatan</label>
+                <select id="reg-angk" onchange="updateDraftLive('angkatan', this.value)" class="w-full px-3 py-2.5 text-sm bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600">
+                  ${['2022', '2023', '2024', '2025', '2026'].map((a) => `<option value="${a}" ${d.angkatan === a ? 'selected' : ''}>${a}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Program Studi</label>
+              <select id="reg-prodi" onchange="updateDraftLive('prodi', this.value)" class="w-full px-3 py-2.5 text-sm bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600">
+                ${prodiOptions.map((p) => `<option value="${escapeHtml(p)}" ${d.prodi === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
+              </select>
+            </div>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-zinc-50 border border-zinc-200 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-zinc-800">Tampilkan angkatan di profil publik</div>
+                <div class="text-[10px] text-zinc-500">Opsional (nonaktif secara bawaan)</div>
+              </div>
+              <input type="checkbox" ${d.showAngkatan ? 'checked' : ''} onchange="updateDraftLive('showAngkatan', this.checked)" class="w-4 h-4 accent-emerald-600" />
+            </label>
+
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1.5">Pilih Peran Awal (bisa diubah kapan saja)</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="selectRegRole('penitip')" class="p-3 rounded-xl border text-left transition-all ${d.role === 'penitip' ? 'border-emerald-600 bg-emerald-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-600'}">
+                  <div class="text-xs font-bold">Penitip</div>
+                  <div class="text-[10px] opacity-80 mt-0.5">Mau menitip makan</div>
+                </button>
+                <button type="button" onclick="selectRegRole('jastiper')" class="p-3 rounded-xl border text-left transition-all ${d.role === 'jastiper' ? 'border-emerald-600 bg-emerald-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-600'}">
+                  <div class="text-xs font-bold">Jastiper</div>
+                  <div class="text-[10px] opacity-80 mt-0.5">Buka slot / ambil titipan</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="state.regStep=1;saveState();render();" class="py-3 rounded-xl bg-zinc-100 text-zinc-700 text-sm font-bold">Kembali</button>
+              <button onclick="nextRegStep2()" class="col-span-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Lanjut ke KTM</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const previewHtml =
+          d.ktmType === 'upload' && d.ktmDataUrl
+            ? `<img src="${d.ktmDataUrl}" alt="Preview KTM" class="w-full h-44 object-cover rounded-xl border border-zinc-200" />`
+            : d.ktmType === 'simulasi'
+            ? svgKTM(d.namaPanggilan || d.nama, d.nim, d.fakultas, d.prodi, d.angkatan)
+            : `<div class="p-6 rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50 text-center text-xs text-zinc-500">Belum ada foto KTM dipilih</div>`;
+
+        stepHtml = `
+          <div class="space-y-4 anim-fade">
+            <div>
+              <div class="text-xs font-bold text-zinc-900 mb-1">Unggah Foto KTM untuk Verifikasi</div>
+              <p class="text-[11px] text-zinc-500">Foto KTM hanya dilihat oleh admin verifikasi dan tidak dibagikan ke pengguna lain.</p>
+            </div>
+
+            <div>${previewHtml}</div>
+
+            <div class="grid grid-cols-1 gap-2">
+              <label class="w-full py-2.5 px-3 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-bold text-center cursor-pointer transition-colors">
+                Unggah Foto KTM dari Perangkat
+                <input type="file" accept="image/*" class="hidden" onchange="handleKtmUpload(event)" />
+              </label>
+              <button type="button" onclick="useSimulatedKtm()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition-colors">
+                Gunakan Contoh Foto KTM Simulasi
+              </button>
+            </div>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-zinc-50 border border-zinc-200 cursor-pointer">
+              <input id="reg-agree" type="checkbox" ${d.agree ? 'checked' : ''} onchange="updateDraft('agree', this.checked)" class="w-4 h-4 accent-emerald-600 mt-0.5 shrink-0" />
+              <span class="text-[11px] text-zinc-700 leading-relaxed">
+                Saya menyetujui prinsip <strong>Amanah &amp; Tabayyun</strong> serta pemrosesan data pribadi sesuai <strong>UU PDP</strong> untuk verifikasi internal.
+              </span>
+            </label>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="state.regStep=2;saveState();render();" class="py-3 rounded-xl bg-zinc-100 text-zinc-700 text-sm font-bold">Kembali</button>
+              <button onclick="submitRegistration()" class="col-span-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Kirim Pendaftaran</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex flex-col flex-1 bg-white overflow-hidden">
+          <div class="px-4 h-14 border-b border-zinc-200 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5">
+              <button onclick="goLanding()" class="w-8 h-8 rounded-full hover:bg-zinc-100 flex items-center justify-center text-zinc-600">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <span class="font-bold text-sm text-zinc-900">Daftar Mahasiswa Baru</span>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Langkah ${step}/3</span>
+          </div>
+          <!-- Progress bar -->
+          <div class="px-5 pt-3 pb-1 grid grid-cols-3 gap-2 shrink-0 bg-white">
+            <div class="h-1.5 rounded-full ${step >= 1 ? 'bg-emerald-600' : 'bg-zinc-200'}"></div>
+            <div class="h-1.5 rounded-full ${step >= 2 ? 'bg-emerald-600' : 'bg-zinc-200'}"></div>
+            <div class="h-1.5 rounded-full ${step >= 3 ? 'bg-emerald-600' : 'bg-zinc-200'}"></div>
+          </div>
+          <div class="p-5 overflow-y-auto flex-1">
+            ${stepHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateDraft(k, v) { state.regDraft[k] = v; saveState(); }
+    function updateDraftLive(k, v) {
+      state.regDraft[k] = v;
+      saveState();
+      const d = state.regDraft;
+      const av = document.getElementById('prev-avatar');
+      const nm = document.getElementById('prev-nama');
+      const mt = document.getElementById('prev-meta');
+      if (av) av.textContent = (d.namaPanggilan || 'M')[0].toUpperCase();
+      if (nm) nm.textContent = d.namaPanggilan || 'Nama Panggilan';
+      if (mt) mt.textContent = `${d.fakultas} • ${d.prodi}${d.showAngkatan ? ' • ' + d.angkatan : ''}`;
+    }
+    function changeRegFakultas(fak) {
+      state.regDraft.fakultas = fak;
+      state.regDraft.prodi = (FAKULTAS_PRODI[fak] || ['Umum'])[0];
+      saveState();
+      render();
+    }
+    function selectRegRole(role) {
+      state.regDraft.role = role;
+      saveState();
+      render();
+    }
+    function nextRegStep1() {
+      const d = state.regDraft;
+      const nimDigits = (d.nim || '').replace(/\D/g, '');
+      if (nimDigits.length < 8) { showToast('NIM minimal 8 digit angka.', 'error'); return; }
+      if ((d.wa || '').trim().length < 9) { showToast('Masukkan nomor WhatsApp aktif yang valid.', 'error'); return; }
+      if ((d.password || '').length < 4) { showToast('Kata sandi minimal 4 karakter.', 'error'); return; }
+      d.nim = nimDigits;
+      state.regStep = 2;
+      saveState();
+      render();
+    }
+    function nextRegStep2() {
+      if (!(state.regDraft.namaPanggilan || '').trim()) { showToast('Nama panggilan wajib diisi.', 'error'); return; }
+      state.regStep = 3;
+      saveState();
+      render();
+    }
+    function handleKtmUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.regDraft.ktmType = 'upload';
+        state.regDraft.ktmDataUrl = reader.result;
+        saveState();
+        render();
+        showToast('Foto KTM berhasil diunggah.');
+      };
+      reader.readAsDataURL(file);
+    }
+    function useSimulatedKtm() {
+      state.regDraft.ktmType = 'simulasi';
+      state.regDraft.ktmDataUrl = null;
+      saveState();
+      render();
+      showToast('Contoh foto KTM simulasi diterapkan.');
+    }
+    function submitRegistration() {
+      const d = state.regDraft;
+      if (!d.ktmType) { showToast('Unggah foto KTM atau gunakan contoh simulasi.', 'error'); return; }
+      if (!d.agree) { showToast('Setujui komitmen Amanah & Tabayyun terlebih dahulu.', 'error'); return; }
+
+      const newUser = {
+        id: 'u-' + Date.now(),
+        namaPanggilan: d.namaPanggilan.trim(),
+        nim: d.nim,
+        wa: d.wa.trim(),
+        email: d.email.trim() || `${d.namaPanggilan.toLowerCase().replace(/\s+/g, '')}@mhs.uinjkt.ac.id`,
+        password: d.password,
+        fakultas: d.fakultas,
+        prodi: d.prodi,
+        angkatan: d.angkatan,
+        showAngkatan: d.showAngkatan,
+        role: d.role,
+        verified: false,
+        verificationStatus: 'pending',
+        ktmType: d.ktmType,
+        ktmDataUrl: d.ktmDataUrl,
+        ratingPenitip: 5.0,
+        ratingJastiper: 5.0,
+        transaksiSukses: 0,
+        frozen: false,
+        ulasan: [],
+      };
+      state.users.unshift(newUser);
+      state.pendingUserId = newUser.id;
+      state.authScreen = 'verify';
+      markDemo('reg');
+      saveState();
+      showToast('Pendaftaran terkirim! Menunggu verifikasi admin.');
+      render();
+    }
+
+    function renderVerifyStatus() {
+      const u = getPendingUser() || state.users[0];
+      const verified = u.verified;
+      return `
+        <div class="flex flex-col flex-1 bg-white overflow-y-auto p-5 space-y-5">
+          <div class="text-center pt-4 space-y-2.5">
+            <div class="w-14 h-14 mx-auto rounded-2xl ${verified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'} flex items-center justify-center">
+              ${verified
+                ? `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+                : `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>`
+              }
+            </div>
+            <div>
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold ${verified ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                ${verified ? 'Mahasiswa Terverifikasi!' : 'Menunggu Verifikasi Admin'}
+              </span>
+              <h2 class="text-lg font-extrabold text-zinc-900 mt-2">
+                ${verified ? 'Akun Anda Siap Digunakan' : 'Pendaftaran Berhasil Dikirim'}
+              </h2>
+            </div>
+          </div>
+
+          <!-- Perbandingan Data Privat vs Profil Publik -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1.5">
+              <div class="text-[10px] font-bold text-zinc-500 uppercase">Data Privat (Tersensor)</div>
+              <div class="text-xs font-mono font-bold text-zinc-800">${maskText(u.nim, 4, 4)}</div>
+              <div class="text-xs font-mono text-zinc-600">${maskText(u.wa, 4, 4)}</div>
+              <div class="text-[10px] text-emerald-700 font-semibold">✓ KTM terunggah</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+              <div class="text-[10px] font-bold text-emerald-700 uppercase">Profil Publik</div>
+              <div class="text-xs font-bold text-zinc-900 flex items-center gap-1">${escapeHtml(u.namaPanggilan)} ${verified ? svgVerifiedBadge(12) : ''}</div>
+              <div class="text-[11px] text-zinc-600">${escapeHtml(u.fakultas)} • ${escapeHtml(u.prodi)}</div>
+              <div class="text-[10px] text-zinc-500">Peran: ${u.role === 'penitip' ? 'Penitip' : 'Jastiper'}</div>
+            </div>
+          </div>
+
+          ${verified ? `
+            <div class="p-3.5 rounded-xl bg-zinc-900 text-white space-y-1">
+              <div class="text-[11px] font-bold text-emerald-400">Batas Transaksi Akun Baru</div>
+              <div class="text-sm font-extrabold">Maks. Rp50.000 per transaksi</div>
+              <div class="text-[11px] text-zinc-400">Batas ini melindungi Penitip dan Jastiper pada transaksi pertama.</div>
+            </div>
+            <button onclick="enterAppAfterVerify('${u.id}')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+              Masuk ke Beranda Mantip
+            </button>
+          ` : `
+            <button onclick="simulateAdminVerify('${u.id}')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+              Simulasikan Admin: Setujui Verifikasi KTM
+            </button>
+            <button onclick="enterAppAfterVerify('${u.id}')" class="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-bold transition-colors">
+              Masuk Dulu (Belum Terverifikasi)
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    function simulateAdminVerify(userId) {
+      const u = state.users.find((x) => x.id === userId);
+      if (!u) return;
+      u.verified = true;
+      u.verificationStatus = 'verified';
+      markDemo('verify');
+      saveState();
+      showToast('Admin menyetujui KTM! Status: Mahasiswa Terverifikasi.');
+      render();
+    }
+
+    function enterAppAfterVerify(userId) {
+      state.currentUserId = userId;
+      state.authScreen = 'app';
+      state.activeTab = 'beranda';
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // ALUR 2: APP SHELL (HEADER, MAIN, BOTTOM NAV)
+    // =========================================================================
+    function renderAppShell(user) {
+      const activeOrdersCount = state.orders.filter((o) => ['menunggu', 'sepakat', 'stok_habis', 'dibeli', 'sampai'].includes(o.status)).length;
+      const doneDemo = demoDoneCount();
+
+      let mainHtml = '';
+      if (state.activeTab === 'beranda') mainHtml = renderBeranda(user);
+      else if (state.activeTab === 'pesanan') mainHtml = renderPesanan(user);
+      else if (state.activeTab === 'profil') mainHtml = renderProfil(user);
+      else if (state.activeTab === 'detail') mainHtml = renderOrderDetail(user);
+
+      return `
+        <!-- Sticky Header -->
+        <header class="bg-white border-b border-zinc-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+          <button onclick="switchTab('beranda')" class="flex items-center gap-2 shrink-0">
+            ${svgLogo(28)}
+            <span class="font-extrabold text-sm tracking-tight text-zinc-900">Mantip</span>
+          </button>
+
+          <!-- Role Switcher -->
+          <div class="flex items-center bg-zinc-100 p-0.5 rounded-xl border border-zinc-200">
+            <button onclick="switchRole('penitip')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${user.role === 'penitip' ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-500'}">
+              Penitip
+            </button>
+            <button onclick="switchRole('jastiper')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${user.role === 'jastiper' ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-500'}">
+              Jastiper
+            </button>
+          </div>
+
+          <!-- Demo Checklist Pill -->
+          <button onclick="openDemoChecklistModal()" class="px-2 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold shrink-0">
+            Demo ${doneDemo}/7
+          </button>
+        </header>
+
+        <!-- Scrollable Body -->
+        <main class="scroll-area pb-20">
+          ${mainHtml}
+        </main>
+
+        <!-- Bottom Navigation (4 menu) -->
+        <nav class="bg-white border-t border-zinc-200 px-2 py-1.5 grid grid-cols-4 items-center shrink-0 z-20">
+          <button onclick="switchTab('beranda')" class="flex flex-col items-center gap-0.5 py-1 rounded-xl ${state.activeTab === 'beranda' ? 'text-emerald-600' : 'text-zinc-500'}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+            <span class="text-[10px] font-bold">Beranda</span>
+          </button>
+          <button onclick="switchTab('pesanan')" class="relative flex flex-col items-center gap-0.5 py-1 rounded-xl ${state.activeTab === 'pesanan' || state.activeTab === 'detail' ? 'text-emerald-600' : 'text-zinc-500'}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect></svg>
+            <span class="text-[10px] font-bold">Pesanan</span>
+            ${activeOrdersCount > 0 ? `<span class="absolute top-0.5 right-4 min-w-[16px] h-[16px] px-1 rounded-full bg-emerald-600 text-white text-[9px] font-bold flex items-center justify-center">${activeOrdersCount}</span>` : ''}
+          </button>
+          <button onclick="openCreateModal()" class="flex flex-col items-center justify-center">
+            <div class="w-10 h-10 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shadow-md transition-colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </div>
+          </button>
+          <button onclick="switchTab('profil')" class="flex flex-col items-center gap-0.5 py-1 rounded-xl ${state.activeTab === 'profil' ? 'text-emerald-600' : 'text-zinc-500'}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span class="text-[10px] font-bold">Profil</span>
+          </button>
+        </nav>
+      `;
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      render();
+    }
+
+    function switchRole(role) {
+      const u = getCurrentUser();
+      if (!u) return;
+      u.role = role;
+      state.homeBoard = role === 'penitip' ? 'jastip' : 'titipan';
+      saveState();
+      showToast(`Beralih ke peran ${role === 'penitip' ? 'Penitip' : 'Jastiper'}`);
+      render();
+    }
+
+    // =========================================================================
+    // BERANDA: 3 PAPAN + FILTER LOKASI
+    // =========================================================================
+    function renderBeranda(user) {
+      const locs = ['Semua', ...LOKASI_LIST];
+      const boardCounts = {
+        jastip: state.openJastip.length,
+        titipan: state.papanTitipan.length,
+        oper: state.operPesanan.length,
+      };
+
+      let cardsHtml = '';
+      if (state.homeBoard === 'jastip') {
+        const list = state.openJastip.filter((x) => state.filterLokasi === 'Semua' || x.lokasi === state.filterLokasi);
+        cardsHtml = list.length
+          ? list.map((o) => `
+            <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-8 h-8 rounded-full bg-zinc-900 text-white text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(o.jastiper.nama[0])}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                      <span class="text-xs font-bold text-zinc-900 truncate">${escapeHtml(o.jastiper.nama)}</span>
+                      ${o.jastiper.verified ? svgVerifiedBadge(12) : ''}
+                    </div>
+                    <div class="text-[10px] text-zinc-500 truncate">${escapeHtml(o.jastiper.fakultas)} • ${escapeHtml(o.jastiper.prodi)} • ★ ${o.jastiper.rating}</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0">${escapeHtml(o.lokasi)}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[10px] text-zinc-600">
+                <span class="px-2 py-0.5 rounded-lg bg-zinc-100 font-semibold">Aktif s.d. ${escapeHtml(o.jamAktif)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-zinc-100 font-semibold">Sisa ${o.sisaSlot}/${o.maxSlot} slot</span>
+                <span class="px-2 py-0.5 rounded-lg bg-zinc-100">${escapeHtml(o.batasMinuman)}</span>
+              </div>
+              <div class="text-[11px] text-zinc-600">Rute kembali: <strong class="text-zinc-900">${escapeHtml(o.rute)}</strong></div>
+              <div class="space-y-1">
+                ${o.menus.map((m) => `
+                  <div class="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-lg bg-zinc-50 border border-zinc-100">
+                    <span class="font-medium text-zinc-800">${escapeHtml(m.nama)}</span>
+                    <span class="font-bold text-emerald-700">${formatRp(m.harga)}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="pt-2 border-t border-zinc-100 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] text-zinc-500">Biaya jasa</div>
+                  <div class="text-xs font-extrabold text-zinc-900">${escapeHtml(o.opsiTarif)}</div>
+                </div>
+                <button onclick="openIkutTitipModal('${o.id}')" ${o.sisaSlot <= 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-zinc-300 text-white text-xs font-bold transition-colors">
+                  ${o.sisaSlot > 0 ? 'Ikut Titip' : 'Penuh'}
+                </button>
+              </div>
+            </div>
+          `).join('')
+          : `<div class="bg-white border border-dashed border-zinc-300 rounded-2xl p-8 text-center text-xs text-zinc-500">Belum ada Jastip Aktif di lokasi ini.</div>`;
+      } else if (state.homeBoard === 'titipan') {
+        const list = state.papanTitipan.filter((x) => state.filterLokasi === 'Semua' || x.lokasi === state.filterLokasi);
+        cardsHtml = list.length
+          ? list.map((r) => `
+            <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-8 h-8 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(r.penitip.nama[0])}</div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                      <span class="text-xs font-bold text-zinc-900 truncate">${escapeHtml(r.penitip.nama)}</span>
+                      ${r.penitip.verified ? svgVerifiedBadge(12) : ''}
+                    </div>
+                    <div class="text-[10px] text-zinc-500 truncate">${escapeHtml(r.penitip.fakultas)} • ${escapeHtml(r.penitip.prodi)} • ★ ${r.penitip.rating}</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-800 border border-zinc-200 text-[10px] font-bold shrink-0">${escapeHtml(r.lokasi)}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-100 space-y-1">
+                <div class="text-xs font-bold text-zinc-900">${escapeHtml(r.pesanan)}</div>
+                <div class="text-[11px] text-zinc-600">${escapeHtml(r.catatan)}</div>
+                <div class="text-[10px] text-zinc-500">Estimasi <strong>${formatRp(r.estimasi)}</strong> • Toleransi <span class="text-amber-700 font-bold">+${formatRp(r.toleransi)}</span></div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[10px] text-zinc-600">
+                <span class="px-2 py-0.5 rounded-lg bg-zinc-100 font-semibold">${r.tipeSerahTerima === 'kelas' ? 'Depan kelas: ' : ''}${escapeHtml(r.detailLokasi)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-zinc-100">${escapeHtml(r.metodeBayar)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-zinc-100">Ambil ${escapeHtml(r.batasAmbil)}</span>
+              </div>
+              <div class="pt-2 border-t border-zinc-100 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] text-zinc-500">Biaya jasa</div>
+                  <div class="text-xs font-extrabold text-zinc-900">${r.biayaJasa === 0 ? 'Sukarela (Rp0)' : formatRp(r.biayaJasa)}</div>
+                </div>
+                <button onclick="ambilTitipan('${r.id}')" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition-colors">
+                  Ambil Titipan
+                </button>
+              </div>
+            </div>
+          `).join('')
+          : `<div class="bg-white border border-dashed border-zinc-300 rounded-2xl p-8 text-center text-xs text-zinc-500">Belum ada Request di Papan Titipan lokasi ini.</div>`;
+      } else {
+        const list = state.operPesanan.filter((x) => state.filterLokasi === 'Semua' || x.lokasi === state.filterLokasi);
+        cardsHtml = list.length
+          ? list.map((f) => `
+            <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold">Siap Ambil • Oper Pesanan</span>
+                <span class="text-[10px] font-semibold text-zinc-600">${escapeHtml(f.lokasi)}</span>
+              </div>
+              <div class="text-sm font-bold text-zinc-900">${escapeHtml(f.pesanan)}</div>
+              <p class="text-[11px] text-zinc-600">${escapeHtml(f.catatan)}</p>
+              <div class="text-[10px] text-zinc-500">Titik ambil: <strong class="text-zinc-800">${escapeHtml(f.titikAmbil)}</strong> • Jastiper: ${escapeHtml(f.jastiper.nama)}</div>
+              <div class="pt-2 border-t border-amber-200/80 flex items-center justify-between">
+                <div>
+                  <div class="text-[10px] text-zinc-500 line-through">${formatRp(f.hargaModal)}</div>
+                  <div class="text-sm font-extrabold text-amber-700">${formatRp(f.hargaOper)}</div>
+                </div>
+                <button onclick="ambilAlihOper('${f.id}')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors">
+                  Ambil Alih Pesanan
+                </button>
+              </div>
+            </div>
+          `).join('')
+          : `<div class="bg-white border border-dashed border-amber-300 rounded-2xl p-8 text-center text-xs text-zinc-500">Belum ada makanan di papan Oper Pesanan.</div>`;
+      }
+
+      return `
+        <div class="p-3.5 space-y-3 anim-fade">
+          <!-- Context greeting -->
+          <div class="flex items-center justify-between px-0.5">
+            <div>
+              <div class="text-xs text-zinc-500">Halo, <strong class="text-zinc-900">${escapeHtml(user.namaPanggilan)}</strong> (${user.role === 'penitip' ? 'Penitip' : 'Jastiper'})</div>
+              <div class="text-[11px] text-zinc-400">
+                ${user.verified ? 'Terverifikasi' : 'Belum terverifikasi'} • ${user.transaksiSukses === 0 ? 'Batas akun baru Rp50.000' : `${user.transaksiSukses} transaksi selesai`}
+              </div>
+            </div>
+            <button onclick="openCreateModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">
+              ${user.role === 'penitip' ? '+ Request' : '+ Open Jastip'}
+            </button>
+          </div>
+
+          <!-- 3 Board Segmented Tabs -->
+          <div class="grid grid-cols-3 gap-1 bg-zinc-200/80 p-1 rounded-xl">
+            <button onclick="state.homeBoard='jastip';saveState();render();" class="py-2 rounded-lg text-[11px] font-bold transition-all ${state.homeBoard === 'jastip' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600'}">
+              Jastip Aktif (${boardCounts.jastip})
+            </button>
+            <button onclick="state.homeBoard='titipan';saveState();render();" class="py-2 rounded-lg text-[11px] font-bold transition-all ${state.homeBoard === 'titipan' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600'}">
+              Titipan (${boardCounts.titipan})
+            </button>
+            <button onclick="state.homeBoard='oper';saveState();render();" class="py-2 rounded-lg text-[11px] font-bold transition-all ${state.homeBoard === 'oper' ? 'bg-white text-amber-700 shadow-sm' : 'text-zinc-600'}">
+              Oper (${boardCounts.oper})
+            </button>
+          </div>
+
+          <!-- Location Chips -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${locs.map((loc) => `
+              <button onclick="state.filterLokasi='${loc}';saveState();render();" class="px-3 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap border transition-colors ${state.filterLokasi === loc ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-600 border-zinc-200'}">
+                ${loc}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Cards -->
+          <div class="space-y-3">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // ALUR 3: CREATE MODAL (REQUEST TITIPAN & OPEN JASTIP)
+    // =========================================================================
+    function openCreateModal(tab = null) {
+      const user = getCurrentUser();
+      const active = tab || (user.role === 'penitip' ? 'request' : 'open');
+      openModal(
+        active === 'request' ? 'Buat Request Titipan' : 'Buka Slot Open Jastip',
+        `
+        <div class="grid grid-cols-2 gap-1 bg-zinc-100 p-1 rounded-xl mb-3">
+          <button onclick="openCreateModal('request')" class="py-1.5 rounded-lg text-xs font-bold ${active === 'request' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500'}">Request Titipan</button>
+          <button onclick="openCreateModal('open')" class="py-1.5 rounded-lg text-xs font-bold ${active === 'open' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500'}">Open Jastip</button>
+        </div>
+        ${active === 'request' ? renderFormRequest(user) : renderFormOpenJastip()}
+        `
+      );
+    }
+
+    function renderFormRequest(user) {
+      return `
+        <form onsubmit="submitRequestTitipan(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1.5">Lokasi Kantin</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${LOKASI_LIST.map((l, idx) => `
+                <label class="cursor-pointer">
+                  <input type="radio" name="req-lokasi" value="${l}" ${idx === 0 ? 'checked' : ''} class="sr-only peer" />
+                  <div class="py-2 rounded-xl border border-zinc-200 text-center text-[11px] font-bold peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition-colors">${l}</div>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Nama Pesanan *</label>
+            <input id="req-pesanan" type="text" required placeholder="Contoh: Nasi goreng tanpa pedas" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Catatan Khusus</label>
+            <input id="req-catatan" type="text" placeholder="Contoh: Sambal dipisah, es sedikit" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Estimasi Harga (Rp) *</label>
+              <input id="req-estimasi" type="number" min="1000" required value="15000" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+              ${user.transaksiSukses === 0 ? `<div class="text-[10px] text-amber-700 mt-1">Akun baru: maks. Rp50.000</div>` : ''}
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Toleransi Kenaikan</label>
+              <select id="req-toleransi" class="w-full px-2.5 py-2 text-xs font-semibold border border-zinc-200 rounded-xl outline-none focus:border-emerald-600">
+                <option value="0">Rp0 (wajib konfirmasi)</option>
+                <option value="1000">Rp1.000</option>
+                <option value="2000" selected>Rp2.000 (default)</option>
+                <option value="4000">Rp3.000–Rp5.000</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Lokasi Serah Terima -->
+          <div class="space-y-2 p-3 rounded-xl bg-zinc-50 border border-zinc-200">
+            <label class="block text-xs font-bold text-zinc-800">Lokasi Serah Terima</label>
+            <select id="req-tipe-lokasi" onchange="toggleLokasiInputs(this.value)" class="w-full px-2.5 py-2 text-xs font-semibold bg-white border border-zinc-200 rounded-xl outline-none">
+              <option value="kelas" selected>Diantar depan ruang kelas (Pilihan terbanyak)</option>
+              <option value="kumpul">Titik kumpul umum gedung</option>
+              <option value="sepakat">Lokasi yang disepakati</option>
+            </select>
+            <div id="wrap-lokasi-kelas" class="space-y-1.5">
+              <input id="req-detail-kelas" type="text" value="FST Ruang A.609" placeholder="Contoh: FST Ruang A.609" class="w-full px-3 py-2 text-xs bg-white border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+              <div class="flex flex-wrap gap-1">
+                ${QUICK_KELAS_CHIPS.map((c) => `<button type="button" onclick="document.getElementById('req-detail-kelas').value='${c}'" class="px-2 py-0.5 rounded-md bg-white border border-zinc-200 text-[10px] text-zinc-600 hover:border-emerald-600">${c}</button>`).join('')}
+              </div>
+            </div>
+            <div id="wrap-lokasi-kumpul" class="hidden">
+              <select id="req-detail-kumpul" class="w-full px-3 py-2 text-xs bg-white border border-zinc-200 rounded-xl outline-none">
+                ${TITIK_KUMPUL_LIST.map((t) => `<option value="${t}">${t}</option>`).join('')}
+              </select>
+            </div>
+            <div id="wrap-lokasi-sepakat" class="hidden">
+              <input id="req-detail-sepakat" type="text" placeholder="Tulis lokasi yang disepakati" class="w-full px-3 py-2 text-xs bg-white border border-zinc-200 rounded-xl outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Biaya Jasa / Tip</label>
+              <select id="req-jasa" class="w-full px-2.5 py-2 text-xs font-semibold border border-zinc-200 rounded-xl outline-none">
+                <option value="0">Titip Sukarela (Rp0)</option>
+                <option value="2000">Rp1.000–Rp2.000</option>
+                <option value="3000" selected>Rp3.000–Rp4.000</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Metode Bayar</label>
+              <select id="req-bayar" class="w-full px-2.5 py-2 text-xs font-semibold border border-zinc-200 rounded-xl outline-none">
+                <option value="QRIS" selected>QRIS</option>
+                <option value="E-Wallet">E-Wallet (GoPay/OVO/DANA)</option>
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="Tunai">Tunai</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Batas Waktu Ambil</label>
+            <input id="req-waktu" type="time" required value="12:15" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors">
+            Terbitkan Request Titipan
+          </button>
+        </form>
+      `;
+    }
+
+    function toggleLokasiInputs(val) {
+      document.getElementById('wrap-lokasi-kelas').classList.toggle('hidden', val !== 'kelas');
+      document.getElementById('wrap-lokasi-kumpul').classList.toggle('hidden', val !== 'kumpul');
+      document.getElementById('wrap-lokasi-sepakat').classList.toggle('hidden', val !== 'sepakat');
+      const jasa = document.getElementById('req-jasa');
+      if (jasa) jasa.value = val === 'kelas' ? '3000' : '2000';
+    }
+
+    function submitRequestTitipan(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const lokasi = new FormData(e.target).get('req-lokasi') || 'Pindor';
+      const pesanan = document.getElementById('req-pesanan').value.trim();
+      const catatan = document.getElementById('req-catatan').value.trim() || 'Tidak ada catatan';
+      const estimasi = Number(document.getElementById('req-estimasi').value);
+      const toleransi = Number(document.getElementById('req-toleransi').value);
+      const tipe = document.getElementById('req-tipe-lokasi').value;
+      const detailLokasi =
+        tipe === 'kelas'
+          ? document.getElementById('req-detail-kelas').value.trim() || 'Depan ruang kelas'
+          : tipe === 'kumpul'
+          ? document.getElementById('req-detail-kumpul').value
+          : document.getElementById('req-detail-sepakat').value.trim() || 'Lokasi disepakati';
+      const biayaJasa = Number(document.getElementById('req-jasa').value);
+      const metodeBayar = document.getElementById('req-bayar').value;
+      const batasAmbil = document.getElementById('req-waktu').value;
+
+      // Account new limit Rp50.000
+      if (user.transaksiSukses === 0 && estimasi + biayaJasa > 50000) {
+        showToast('Batas nominal akun baru maksimal Rp50.000 per transaksi.', 'error');
+        return;
+      }
+
+      const newOrder = {
+        id: 'TRX-' + Math.floor(100 + Math.random() * 899),
+        status: 'menunggu', // menunggu | sepakat | stok_habis | dibeli | sampai | selesai | batal | dioper
+        viewAs: 'penitip',
+        lokasi,
+        pesanan,
+        catatan,
+        estimasi,
+        toleransi,
+        hargaRiil: null,
+        notaUploaded: false,
+        notaDataUrl: null,
+        selisihStatus: null, // null | 'pending' | 'approved'
+        tipeSerahTerima: tipe,
+        detailLokasi,
+        biayaJasa,
+        metodeBayar,
+        batasAmbil,
+        penitip: { id: user.id, nama: user.namaPanggilan, fakultas: user.fakultas, prodi: user.prodi, verified: user.verified },
+        jastiper: { id: 'u-nadia', nama: 'Nadia', fakultas: 'FST', prodi: 'Sistem Informasi', verified: true },
+        dealTs: null,
+        stokHabisTs: null,
+        sampaiTs: null,
+        paidStatus: 'unpaid', // unpaid | claimed | paid
+        buktiBayar: false,
+        pin: genPin(),
+        safeDrop: false,
+        cancelReason: null,
+        ratingByPenitip: null,
+        ratingByJastiper: null,
+        messages: [
+          { system: true, text: `Request "${pesanan}" dibuat dengan toleransi +${formatRp(toleransi)}.`, time: nowTimeStr() },
+        ],
+      };
+
+      state.orders.unshift(newOrder);
+      state.selectedOrderId = newOrder.id;
+      state.activeTab = 'detail';
+      state.orderSubTab = 'status';
+      markDemo('create');
+      saveState();
+      closeModal();
+      showToast('Request berhasil dibuat! Lanjutkan demo di halaman transaksi.');
+      render();
+    }
+
+    function renderFormOpenJastip() {
+      return `
+        <form onsubmit="submitOpenJastip(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Lokasi Kantin</label>
+              <select id="oj-lokasi" class="w-full px-3 py-2 text-xs font-semibold border border-zinc-200 rounded-xl outline-none">
+                ${LOKASI_LIST.map((l) => `<option value="${l}">${l}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Jam Aktif Sampai</label>
+              <input id="oj-jam" type="time" required value="12:45" class="w-full px-3 py-2 text-xs border border-zinc-200 rounded-xl outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Kapasitas Slot (1–5)</label>
+              <input id="oj-slot" type="number" min="1" max="5" required value="3" class="w-full px-3 py-2 text-xs border border-zinc-200 rounded-xl outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Batas Minuman Gelas</label>
+              <input id="oj-minum" type="text" value="Maks. 2 minuman gelas" class="w-full px-3 py-2 text-xs border border-zinc-200 rounded-xl outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Rute Kembali</label>
+            <input id="oj-rute" type="text" required value="Gedung FST / Perpustakaan" class="w-full px-3 py-2 text-xs border border-zinc-200 rounded-xl outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Opsi Biaya Jasa</label>
+            <select id="oj-tarif" class="w-full px-3 py-2 text-xs font-semibold border border-zinc-200 rounded-xl outline-none">
+              <option value="0|Titip Sukarela (Rp0)">Titip Sukarela (Rp0)</option>
+              <option value="2000|Rp1.000–Rp2.000" selected>Rp1.000–Rp2.000</option>
+              <option value="3000|Rp3.000–Rp4.000">Rp3.000–Rp4.000</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Menu Favorit (satu per baris: Nama - Harga)</label>
+            <textarea id="oj-menus" rows="3" class="w-full px-3 py-2 text-xs border border-zinc-200 rounded-xl outline-none">Nasi Ayam Geprek - 16000
+Es Teh Manis - 5000</textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold transition-colors">
+            Terbitkan Slot Open Jastip
+          </button>
+        </form>
+      `;
+    }
+
+    function submitOpenJastip(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const [biaya, label] = document.getElementById('oj-tarif').value.split('|');
+      const slot = Number(document.getElementById('oj-slot').value);
+      const menus = document.getElementById('oj-menus').value
+        .split('\n')
+        .map((line) => {
+          const [n, h] = line.split('-');
+          return { nama: (n || '').trim(), harga: Number((h || '').replace(/\D/g, '')) || 15000 };
+        })
+        .filter((m) => m.nama);
+
+      state.openJastip.unshift({
+        id: 'oj-' + Date.now(),
+        jastiper: { id: user.id, nama: user.namaPanggilan, fakultas: user.fakultas, prodi: user.prodi, verified: user.verified, rating: user.ratingJastiper, transaksi: user.transaksiSukses },
+        lokasi: document.getElementById('oj-lokasi').value,
+        jamAktif: document.getElementById('oj-jam').value,
+        sisaSlot: slot,
+        maxSlot: slot,
+        batasMinuman: document.getElementById('oj-minum').value.trim(),
+        rute: document.getElementById('oj-rute').value.trim(),
+        opsiTarif: label,
+        biayaJasa: Number(biaya),
+        catatan: 'Slot terbuka untuk teman searah.',
+        menus: menus.length ? menus : [{ nama: 'Menu Pilihan Warung', harga: 15000 }],
+      });
+      state.homeBoard = 'jastip';
+      state.activeTab = 'beranda';
+      markDemo('create');
+      saveState();
+      closeModal();
+      showToast('Slot Open Jastip berhasil diterbitkan!');
+      render();
+    }
+
+    // Ikut Titip from Open Jastip
+    function openIkutTitipModal(ojId) {
+      const o = state.openJastip.find((x) => x.id === ojId);
+      if (!o) return;
+      const first = o.menus[0] || { nama: '', harga: 15000 };
+      openModal(
+        'Ikut Titip pada Jastip Aktif',
+        `
+        <form onsubmit="submitIkutTitip(event, '${o.id}')" class="space-y-3">
+          <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
+            Jastiper: <strong class="text-zinc-900">${escapeHtml(o.jastiper.nama)}</strong> (${escapeHtml(o.lokasi)} → ${escapeHtml(o.rute)})
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Menu yang dititip</label>
+            <input id="it-nama" type="text" required value="${escapeHtml(first.nama)}" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Estimasi Harga</label>
+              <input id="it-harga" type="number" required value="${first.harga}" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-zinc-700 mb-1">Toleransi</label>
+              <select id="it-tol" class="w-full px-2.5 py-2 text-xs font-semibold border border-zinc-200 rounded-xl outline-none">
+                <option value="0">Rp0</option>
+                <option value="1000">Rp1.000</option>
+                <option value="2000" selected>Rp2.000</option>
+                <option value="4000">Rp3.000–Rp5.000</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Kirim Permintaan Ikut Titip</button>
+        </form>
+        `
+      );
+    }
+
+    function submitIkutTitip(e, ojId) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const o = state.openJastip.find((x) => x.id === ojId);
+      if (!o || o.sisaSlot <= 0) return;
+      const estimasi = Number(document.getElementById('it-harga').value);
+      if (user.transaksiSukses === 0 && estimasi + o.biayaJasa > 50000) {
+        showToast('Batas nominal akun baru maksimal Rp50.000 per transaksi.', 'error');
+        return;
+      }
+      o.sisaSlot -= 1;
+      const order = {
+        id: 'TRX-' + Math.floor(100 + Math.random() * 899),
+        status: 'sepakat',
+        viewAs: 'penitip',
+        lokasi: o.lokasi,
+        pesanan: document.getElementById('it-nama').value.trim(),
+        catatan: 'Ikut slot Open Jastip',
+        estimasi,
+        toleransi: Number(document.getElementById('it-tol').value),
+        hargaRiil: null,
+        notaUploaded: false,
+        notaDataUrl: null,
+        selisihStatus: null,
+        tipeSerahTerima: 'kumpul',
+        detailLokasi: o.rute,
+        biayaJasa: o.biayaJasa,
+        metodeBayar: 'QRIS',
+        batasAmbil: o.jamAktif,
+        penitip: { id: user.id, nama: user.namaPanggilan, fakultas: user.fakultas, prodi: user.prodi, verified: user.verified },
+        jastiper: { id: o.jastiper.id, nama: o.jastiper.nama, fakultas: o.jastiper.fakultas, prodi: o.jastiper.prodi, verified: o.jastiper.verified },
+        dealTs: Date.now(),
+        stokHabisTs: null,
+        sampaiTs: null,
+        paidStatus: 'unpaid',
+        buktiBayar: false,
+        pin: genPin(),
+        safeDrop: false,
+        cancelReason: null,
+        ratingByPenitip: null,
+        ratingByJastiper: null,
+        messages: [{ system: true, text: `Sepakat! Titipan masuk ke slot ${o.jastiper.nama}.`, time: nowTimeStr() }],
+      };
+      state.orders.unshift(order);
+      state.selectedOrderId = order.id;
+      state.activeTab = 'detail';
+      markDemo('create');
+      markDemo('deal');
+      saveState();
+      closeModal();
+      showToast('Berhasil ikut titip! Status: Sepakat.');
+      render();
+    }
+
+    function ambilTitipan(ptId) {
+      const user = getCurrentUser();
+      const idx = state.papanTitipan.findIndex((x) => x.id === ptId);
+      if (idx === -1) return;
+      const r = state.papanTitipan.splice(idx, 1)[0];
+      const order = {
+        id: 'TRX-' + Math.floor(100 + Math.random() * 899),
+        status: 'sepakat',
+        viewAs: 'jastiper',
+        lokasi: r.lokasi,
+        pesanan: r.pesanan,
+        catatan: r.catatan,
+        estimasi: r.estimasi,
+        toleransi: r.toleransi,
+        hargaRiil: null,
+        notaUploaded: false,
+        notaDataUrl: null,
+        selisihStatus: null,
+        tipeSerahTerima: r.tipeSerahTerima,
+        detailLokasi: r.detailLokasi,
+        biayaJasa: r.biayaJasa,
+        metodeBayar: r.metodeBayar,
+        batasAmbil: r.batasAmbil,
+        penitip: r.penitip,
+        jastiper: { id: user.id, nama: user.namaPanggilan, fakultas: user.fakultas, prodi: user.prodi, verified: user.verified },
+        dealTs: Date.now(),
+        stokHabisTs: null,
+        sampaiTs: null,
+        paidStatus: 'unpaid',
+        buktiBayar: false,
+        pin: genPin(),
+        safeDrop: false,
+        cancelReason: null,
+        ratingByPenitip: null,
+        ratingByJastiper: null,
+        messages: [{ system: true, text: `${user.namaPanggilan} mengambil titipan ini. Status: Sepakat.`, time: nowTimeStr() }],
+      };
+      state.orders.unshift(order);
+      state.selectedOrderId = order.id;
+      state.activeTab = 'detail';
+      markDemo('deal');
+      saveState();
+      showToast('Titipan berhasil diambil! Status: Sepakat.');
+      render();
+    }
+
+    function ambilAlihOper(opId) {
+      const user = getCurrentUser();
+      const idx = state.operPesanan.findIndex((x) => x.id === opId);
+      if (idx === -1) return;
+      const f = state.operPesanan.splice(idx, 1)[0];
+      const order = {
+        id: 'TRX-' + Math.floor(100 + Math.random() * 899),
+        status: 'sampai',
+        viewAs: 'penitip',
+        lokasi: f.lokasi,
+        pesanan: `[Oper] ${f.pesanan}`,
+        catatan: f.catatan,
+        estimasi: f.hargaOper,
+        toleransi: 0,
+        hargaRiil: f.hargaOper,
+        notaUploaded: true,
+        notaDataUrl: null,
+        selisihStatus: 'approved',
+        tipeSerahTerima: 'kumpul',
+        detailLokasi: f.titikAmbil,
+        biayaJasa: 0,
+        metodeBayar: 'QRIS',
+        batasAmbil: nowTimeStr(),
+        penitip: { id: user.id, nama: user.namaPanggilan, fakultas: user.fakultas, prodi: user.prodi, verified: user.verified },
+        jastiper: { id: 'u-dimas', nama: f.jastiper.nama, fakultas: f.jastiper.fakultas, prodi: f.jastiper.prodi, verified: true },
+        dealTs: Date.now(),
+        stokHabisTs: null,
+        sampaiTs: Date.now(),
+        paidStatus: 'unpaid',
+        buktiBayar: false,
+        pin: genPin(),
+        safeDrop: false,
+        cancelReason: null,
+        ratingByPenitip: null,
+        ratingByJastiper: null,
+        messages: [{ system: true, text: `Oper Pesanan diambil alih! Siap serah terima di ${f.titikAmbil}.`, time: nowTimeStr() }],
+      };
+      state.orders.unshift(order);
+      state.selectedOrderId = order.id;
+      state.activeTab = 'detail';
+      saveState();
+      showToast('Berhasil mengambil alih Oper Pesanan!');
+      render();
+    }
+
+    // =========================================================================
+    // TAB PESANAN LIST
+    // =========================================================================
+    function renderPesanan() {
+      if (!state.orders.length) {
+        return `
+          <div class="p-6 text-center space-y-3 mt-10">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-zinc-200/70 flex items-center justify-center text-zinc-500">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path></svg>
+            </div>
+            <div class="text-sm font-bold text-zinc-800">Belum ada pesanan aktif</div>
+            <p class="text-xs text-zinc-500">Buat Request Titipan atau ikut slot Open Jastip dari Beranda.</p>
+            <button onclick="openCreateModal('request')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Buat Request Titipan</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="p-3.5 space-y-2.5 anim-fade">
+          <h2 class="text-sm font-extrabold text-zinc-900 px-0.5">Daftar Pesanan</h2>
+          ${state.orders.map((o) => `
+            <button onclick="openOrderDetail('${o.id}')" class="w-full text-left bg-white border border-zinc-200 hover:border-emerald-600 rounded-2xl p-3.5 space-y-1.5 shadow-sm transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-zinc-500">${escapeHtml(o.id)} • ${escapeHtml(o.lokasi)}</span>
+                ${statusBadge(o.status)}
+              </div>
+              <div class="text-sm font-bold text-zinc-900">${escapeHtml(o.pesanan)}</div>
+              <div class="flex items-center justify-between text-[11px] text-zinc-500">
+                <span>${escapeHtml(o.detailLokasi)}</span>
+                <span class="font-bold text-zinc-900">${formatRp((o.hargaRiil !== null ? o.hargaRiil : o.estimasi) + o.biayaJasa)}</span>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openOrderDetail(id) {
+      state.selectedOrderId = id;
+      state.activeTab = 'detail';
+      saveState();
+      render();
+    }
+
+    function statusBadge(st) {
+      const map = {
+        menunggu: ['Menunggu', 'bg-zinc-100 text-zinc-700'],
+        sepakat: ['Sepakat', 'bg-emerald-50 text-emerald-700 border border-emerald-200'],
+        stok_habis: ['Stok Habis', 'bg-amber-50 text-amber-700 border border-amber-200'],
+        dibeli: ['Sedang Dibeli', 'bg-amber-50 text-amber-700 border border-amber-200'],
+        sampai: ['Serah Terima', 'bg-emerald-600 text-white'],
+        selesai: ['Selesai', 'bg-emerald-100 text-emerald-800'],
+        batal: ['Dibatalkan', 'bg-rose-50 text-rose-700 border border-rose-200'],
+        dioper: ['Dioper', 'bg-amber-100 text-amber-800'],
+      };
+      const [label, cls] = map[st] || ['Menunggu', 'bg-zinc-100 text-zinc-700'];
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cls}">${label}</span>`;
+    }
+
+    // =========================================================================
+    // ALUR 4: DETAIL TRANSAKSI, PEMBATALAN, QRIS, PIN & RATING DUA ARAH
+    // =========================================================================
+    function renderOrderDetail() {
+      const o = state.orders.find((x) => x.id === state.selectedOrderId);
+      if (!o) {
+        state.activeTab = 'pesanan';
+        return renderPesanan();
+      }
+      const isPenitip = o.viewAs === 'penitip';
+      const stepIdx =
+        o.status === 'menunggu' ? 1
+        : (o.status === 'sepakat' || o.status === 'stok_habis') ? 2
+        : o.status === 'dibeli' ? 3
+        : (o.status === 'sampai' || o.status === 'selesai') ? 4
+        : 0;
+      const hargaBarang = o.hargaRiil !== null ? o.hargaRiil : o.estimasi;
+      const totalAkhir = hargaBarang + o.biayaJasa;
+
+      return `
+        <div class="p-3.5 space-y-3 anim-fade">
+          <!-- Top Bar Back + ID -->
+          <div class="flex items-center justify-between">
+            <button onclick="switchTab('pesanan')" class="flex items-center gap-1 text-xs font-bold text-zinc-600 hover:text-zinc-900">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              Daftar Pesanan
+            </button>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-zinc-500">${escapeHtml(o.id)}</span>
+              ${statusBadge(o.status)}
+            </div>
+          </div>
+
+          <!-- Switcher Sudut Pandang Simulasi -->
+          <div class="bg-white border border-zinc-200 rounded-2xl p-2 space-y-1.5 shadow-sm">
+            <div class="text-[10px] font-bold text-zinc-400 uppercase text-center tracking-wide">Sudut Pandang Simulasi Demo</div>
+            <div class="grid grid-cols-2 gap-1 bg-zinc-100 p-1 rounded-xl">
+              <button onclick="setOrderViewAs('${o.id}', 'penitip')" class="py-1.5 rounded-lg text-[11px] font-bold transition-all ${isPenitip ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-600'}">
+                Lihat sebagai Penitip
+              </button>
+              <button onclick="setOrderViewAs('${o.id}', 'jastiper')" class="py-1.5 rounded-lg text-[11px] font-bold transition-all ${!isPenitip ? 'bg-zinc-900 text-white shadow-sm' : 'text-zinc-600'}">
+                Lihat sebagai Jastiper
+              </button>
+            </div>
+          </div>
+
+          <!-- Stepper 4 Tahap -->
+          ${stepIdx > 0 ? `
+            <div class="bg-white border border-zinc-200 rounded-2xl p-3 grid grid-cols-4 gap-1.5 text-center shadow-sm">
+              ${['Menunggu', 'Sepakat', 'Dibeli', 'Serah Terima'].map((lbl, i) => `
+                <div class="space-y-1">
+                  <div class="h-1.5 rounded-full ${stepIdx >= i + 1 ? 'bg-emerald-600' : 'bg-zinc-200'}"></div>
+                  <div class="text-[9px] font-bold ${stepIdx >= i + 1 ? 'text-emerald-700' : 'text-zinc-400'}">${i + 1}. ${lbl}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Sub-Tabs: Status & Aksi | Chat Internal -->
+          <div class="grid grid-cols-2 gap-1 bg-zinc-200/80 p-1 rounded-xl">
+            <button onclick="state.orderSubTab='status';saveState();render();" class="py-1.5 rounded-lg text-xs font-bold ${state.orderSubTab === 'status' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600'}">Status &amp; Aksi</button>
+            <button onclick="state.orderSubTab='chat';saveState();render();" class="py-1.5 rounded-lg text-xs font-bold ${state.orderSubTab === 'chat' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600'}">Chat Internal (${o.messages.length})</button>
+          </div>
+
+          ${state.orderSubTab === 'status' ? renderOrderStatusBody(o, isPenitip, hargaBarang, totalAkhir) : renderOrderChatBody(o, isPenitip)}
+        </div>
+      `;
+    }
+
+    function renderOrderStatusBody(o, isPenitip, hargaBarang, totalAkhir) {
+      let actionsHtml = '';
+
+      if (o.status === 'menunggu') {
+        actionsHtml = `
+          <div class="space-y-2">
+            ${!isPenitip
+              ? `<button onclick="acceptOrder('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Terima &amp; Sepakati Pesanan</button>`
+              : `<div class="text-xs text-zinc-500 text-center py-1">Menunggu Jastiper menyepakati pesanan (atau pindah sudut pandang ke Jastiper).</div>`
+            }
+            <button onclick="cancelFree('${o.id}', 'Dibatalkan saat menunggu match')" class="w-full py-2 rounded-xl border border-zinc-200 text-zinc-700 text-xs font-bold hover:bg-zinc-50">
+              Batalkan Gratis (Tanpa Penalti)
+            </button>
+          </div>
+        `;
+      } else if (o.status === 'sepakat') {
+        actionsHtml = `
+          <div class="space-y-2.5">
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-amber-800">Masa tenggang batal: <span id="timer-deal" class="font-mono font-bold" data-ts="${o.dealTs}"></span></span>
+              <button onclick="fastForwardDeal('${o.id}')" class="px-2 py-0.5 rounded bg-amber-200/70 text-amber-900 font-bold text-[10px]">Percepat +2 mnt</button>
+            </div>
+            ${!isPenitip
+              ? `<button onclick="openMulaiBeliModal('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Mulai Beli &amp; Unggah Bukti Nota</button>
+                 <button onclick="markStokHabis('${o.id}')" class="w-full py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">Stok Habis di Warung</button>`
+              : `<div class="text-xs text-zinc-500 text-center py-1">Menunggu Jastiper membeli pesanan...</div>`
+            }
+            <button onclick="handleCancelDeal('${o.id}')" class="w-full py-2 rounded-xl border border-zinc-200 text-zinc-700 text-xs font-bold hover:bg-zinc-50">
+              Batalkan Pesanan
+            </button>
+          </div>
+        `;
+      } else if (o.status === 'stok_habis') {
+        actionsHtml = `
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-bold text-amber-900">
+              <span>Stok Habis di Warung</span>
+              <span id="timer-stok" class="font-mono" data-ts="${o.stokHabisTs}"></span>
+            </div>
+            <p class="text-[11px] text-amber-800">Pilih ganti menu serupa atau batalkan gratis (refund 100%).</p>
+            ${isPenitip
+              ? `<div class="grid grid-cols-2 gap-2">
+                  <button onclick="openGantiMenuModal('${o.id}')" class="py-2 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Ganti Menu Serupa</button>
+                  <button onclick="cancelFree('${o.id}', 'Stok habis di warung')" class="py-2 rounded-xl bg-rose-600 text-white text-[11px] font-bold">Batalkan Gratis</button>
+                </div>`
+              : `<div class="text-[11px] text-amber-700 font-semibold">Menunggu keputusan Penitip...</div>`
+            }
+          </div>
+        `;
+      } else if (o.status === 'dibeli') {
+        const notaHtml = o.notaDataUrl
+          ? `<img src="${o.notaDataUrl}" alt="Foto Nota" class="w-full h-40 object-cover rounded-xl border border-zinc-200" />`
+          : svgNota(o.lokasi, o.pesanan, o.hargaRiil, o.biayaJasa);
+
+        const selisihBanner = o.selisihStatus === 'pending' ? `
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+            <div class="text-[11px] font-bold text-amber-900">Selisih harga melebihi batas toleransi!</div>
+            <p class="text-[11px] text-amber-800">Harga riil <strong>${formatRp(o.hargaRiil)}</strong> &gt; estimasi + toleransi (<strong>${formatRp(o.estimasi + o.toleransi)}</strong>). Menunggu konfirmasi Penitip.</p>
+            ${isPenitip
+              ? `<div class="grid grid-cols-2 gap-2">
+                  <button onclick="approveSelisih('${o.id}')" class="py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Setujui Harga Riil</button>
+                  <button onclick="cancelFree('${o.id}', 'Selisih harga ditolak Penitip')" class="py-1.5 rounded-lg bg-white border border-rose-300 text-rose-700 text-[11px] font-bold">Tolak &amp; Batal Gratis</button>
+                </div>`
+              : ''
+            }
+          </div>
+        ` : '';
+
+        actionsHtml = `
+          <div class="space-y-3">
+            ${selisihBanner}
+            <div>${notaHtml}</div>
+
+            <!-- Payment -->
+            <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-zinc-800">Pembayaran (${escapeHtml(o.metodeBayar)})</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${o.paidStatus === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-zinc-200 text-zinc-700'}">
+                  ${o.paidStatus === 'paid' ? 'Sudah Dibayar' : 'Belum Dibayar'}
+                </span>
+              </div>
+              ${o.paidStatus !== 'paid' && isPenitip ? (
+                o.metodeBayar === 'Tunai'
+                  ? `<button onclick="markPaid('${o.id}')" class="w-full py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold">Siapkan Uang Tunai Saat Bertemu</button>`
+                  : `<button onclick="openQrisModal('${o.id}')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Bayar Sekarang (QRIS / Transfer)</button>`
+              ) : ''}
+            </div>
+
+            <!-- Lock Cancel for Penitip -->
+            ${isPenitip
+              ? `<button disabled class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed opacity-85">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  Pembatalan Terkunci
+                </button>
+                <p class="text-[10px] text-rose-600 text-center leading-snug">Tidak bisa batal sepihak karena pesanan sudah dipesan/dibeli. Jika darurat, gunakan Oper Pesanan.</p>`
+              : `<button onclick="markArrived('${o.id}')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Sudah Sampai di Titik Temu</button>`
+            }
+
+            <button onclick="openOperModal('${o.id}')" class="w-full py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100">
+              Oper Pesanan Darurat (Flash Takeover)
+            </button>
+          </div>
+        `;
+      } else if (o.status === 'sampai') {
+        actionsHtml = `
+          <div class="space-y-3">
+            ${svgBuktiSampai(o.detailLokasi)}
+            <div class="p-2.5 rounded-xl bg-zinc-100 flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-zinc-700">Timer tunggu No-Show: <span id="timer-noshow" class="font-mono font-bold text-zinc-900" data-ts="${o.sampaiTs}"></span></span>
+              <button onclick="fastForwardNoShow('${o.id}')" class="px-2 py-0.5 rounded bg-zinc-200 text-zinc-800 font-bold text-[10px]">Percepat +10 mnt</button>
+            </div>
+
+            ${isPenitip
+              ? `<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
+                  <div class="text-[11px] font-bold text-emerald-700 uppercase">PIN Konfirmasi 4 Digit</div>
+                  <div class="text-3xl font-extrabold font-mono tracking-[0.25em] text-zinc-900">${escapeHtml(o.pin)}</div>
+                  <div class="text-[11px] text-zinc-600">Sebutkan PIN ini kepada Jastiper saat pesanan diterima.</div>
+                </div>`
+              : `<form onsubmit="verifyPin(event, '${o.id}')" class="space-y-2">
+                  <label class="block text-xs font-bold text-zinc-700">Masukkan PIN 4 Digit dari Penitip</label>
+                  <input id="pin-input" type="text" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full py-2.5 text-center text-xl font-mono font-bold tracking-[0.35em] border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Verifikasi &amp; Selesaikan Pesanan</button>
+                </form>
+                <button id="btn-safedrop" onclick="doSafeDrop('${o.id}')" class="hidden w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                  Tinggalkan di Titik Aman (Safe Drop)
+                </button>`
+            }
+          </div>
+        `;
+      } else if (o.status === 'selesai') {
+        const myRating = isPenitip ? o.ratingByPenitip : o.ratingByJastiper;
+        const targetLabel = isPenitip ? 'Jastiper' : 'Penitip';
+        const tags = isPenitip
+          ? ['Tepat waktu', 'Pesanan rapi', 'Nota sesuai', 'Ramah']
+          : ['Cepat membalas', 'Tepat waktu di titik temu', 'Pembayaran sesuai', 'Amanah'];
+
+        actionsHtml = `
+          <div class="space-y-3">
+            ${o.safeDrop ? `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-700 font-semibold">Diselesaikan via Safe Drop. Akun Penitip dibekukan sementara sampai pembayaran lunas.</div>` : ''}
+            ${myRating
+              ? `<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
+                  <div class="text-sm font-extrabold text-emerald-700">Terima kasih! Rating ${myRating.bintang}★ tersimpan</div>
+                  <div class="text-[11px] text-zinc-600">Penilaian untuk ${targetLabel} telah memperbarui reputasi profil.</div>
+                </div>`
+              : `<form onsubmit="submitOrderRating(event, '${o.id}')" class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3">
+                  <div class="text-xs font-bold text-zinc-900">Beri Rating ${targetLabel} (Amanah &amp; Tabayyun)</div>
+                  <div class="flex justify-center gap-1.5">
+                    ${[1, 2, 3, 4, 5].map((n) => `
+                      <label class="cursor-pointer">
+                        <input type="radio" name="bintang" value="${n}" ${n === 5 ? 'checked' : ''} class="sr-only peer" />
+                        <div class="w-10 h-10 rounded-xl border border-zinc-200 bg-white peer-checked:bg-amber-400 peer-checked:border-amber-500 flex items-center justify-center text-xs font-bold">${n}★</div>
+                      </label>
+                    `).join('')}
+                  </div>
+                  <div class="flex flex-wrap gap-1">
+                    ${tags.map((t) => `<span class="px-2 py-0.5 rounded-full bg-white border border-zinc-200 text-[10px] text-zinc-600">${t}</span>`).join('')}
+                  </div>
+                  <input id="rating-komen" type="text" placeholder="Tulis komentar singkat..." class="w-full px-3 py-2 text-xs bg-white border border-zinc-200 rounded-xl outline-none" />
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Kirim Penilaian</button>
+                </form>`
+            }
+          </div>
+        `;
+      } else if (o.status === 'batal') {
+        actionsHtml = `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">Pesanan dibatalkan: ${escapeHtml(o.cancelReason || '-')}</div>`;
+      } else if (o.status === 'dioper') {
+        actionsHtml = `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">Pesanan telah dipindahkan ke papan Oper Pesanan di Beranda.</div>`;
+      }
+
+      return `
+        <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 space-y-3 shadow-sm">
+          <div>
+            <div class="text-sm font-extrabold text-zinc-900">${escapeHtml(o.pesanan)}</div>
+            <div class="text-[11px] text-zinc-500">${escapeHtml(o.lokasi)} → ${escapeHtml(o.detailLokasi)} • ${escapeHtml(o.catatan)}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-100 text-[11px] space-y-1">
+            <div class="flex justify-between"><span class="text-zinc-500">Estimasi</span><span class="font-semibold">${formatRp(o.estimasi)}</span></div>
+            <div class="flex justify-between"><span class="text-zinc-500">Batas Toleransi</span><span class="font-semibold text-amber-700">+${formatRp(o.toleransi)}</span></div>
+            ${o.hargaRiil !== null ? `<div class="flex justify-between"><span class="text-zinc-500">Harga Riil Warung</span><span class="font-bold text-zinc-900">${formatRp(o.hargaRiil)}</span></div>` : ''}
+            <div class="flex justify-between"><span class="text-zinc-500">Biaya Jasa</span><span class="font-semibold">${o.biayaJasa === 0 ? 'Rp0' : formatRp(o.biayaJasa)}</span></div>
+            <div class="flex justify-between pt-1 border-t border-zinc-200 text-xs font-extrabold text-zinc-900"><span>Total Akhir</span><span>${formatRp(totalAkhir)}</span></div>
+          </div>
+          ${actionsHtml}
+        </div>
+      `;
+    }
+
+    function renderOrderChatBody(o, isPenitip) {
+      const quickReplies = isPenitip
+        ? ['Oke, setuju harga barunya', 'Saya di depan kelas ya', 'Terima kasih banyak!']
+        : ['Saya sudah di warung', 'Harga naik dikit, setuju?', 'Sudah sampai di titik temu'];
+
+      return `
+        <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+          <div class="px-3 py-2 bg-zinc-50 border-b border-zinc-200 text-[10px] text-zinc-600 flex items-center gap-1.5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span>Nomor WA tidak ditampilkan publik. Gunakan chat internal ini.</span>
+          </div>
+          <div class="p-3 space-y-2 max-h-[280px] overflow-y-auto bg-zinc-50/40">
+            ${o.messages.map((m) => {
+              if (m.system) {
+                return `<div class="text-center"><span class="inline-block px-2.5 py-1 rounded-full bg-zinc-200/70 text-[10px] text-zinc-600 font-medium">${escapeHtml(m.text)}</span></div>`;
+              }
+              const mine = (isPenitip && m.sender === 'Penitip') || (!isPenitip && m.sender === 'Jastiper');
+              return `
+                <div class="flex flex-col ${mine ? 'items-end' : 'items-start'}">
+                  <div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs ${mine ? 'bg-emerald-600 text-white rounded-br-sm' : 'bg-white border border-zinc-200 text-zinc-900 rounded-bl-sm'}">${escapeHtml(m.text)}</div>
+                  <span class="text-[9px] text-zinc-400 mt-0.5 px-1">${escapeHtml(m.sender)} • ${escapeHtml(m.time)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="px-2.5 py-1.5 border-t border-zinc-100 flex gap-1 overflow-x-auto no-scrollbar bg-white">
+            ${quickReplies.map((q) => `<button onclick="sendQuickChat('${o.id}', '${q}')" class="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[10px] font-medium text-zinc-700 whitespace-nowrap">${q}</button>`).join('')}
+          </div>
+          <form onsubmit="sendChat(event, '${o.id}')" class="p-2 border-t border-zinc-200 flex gap-1.5 bg-white">
+            <input id="chat-input" type="text" placeholder="Tulis pesan..." class="flex-1 px-3 py-2 text-xs bg-zinc-100 rounded-xl outline-none focus:bg-white focus:ring-1 focus:ring-emerald-600" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold">Kirim</button>
+          </form>
+        </div>
+      `;
+    }
+
+    // ---- Order Action Handlers ----
+    function setOrderViewAs(id, v) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.viewAs = v;
+      saveState();
+      render();
+    }
+
+    function acceptOrder(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.status = 'sepakat';
+      o.dealTs = Date.now();
+      o.messages.push({ system: true, text: 'Kesepakatan dibuat. Masa tenggang batal 2 menit dimulai.', time: nowTimeStr() });
+      markDemo('deal');
+      saveState();
+      showToast('Pesanan disepakati!');
+      render();
+    }
+
+    function cancelFree(id, reason) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.status = 'batal';
+      o.cancelReason = reason;
+      o.messages.push({ system: true, text: `Dibatalkan gratis: ${reason}.`, time: nowTimeStr() });
+      saveState();
+      showToast('Pesanan dibatalkan gratis tanpa penalti.');
+      render();
+    }
+
+    function fastForwardDeal(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.dealTs = Date.now() - 130000;
+      saveState();
+      showToast('Simulasi: masa tenggang 2 menit telah habis.', 'warning');
+      render();
+    }
+
+    function handleCancelDeal(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      const pastGrace = Date.now() - o.dealTs >= 120000;
+      if (!pastGrace) {
+        cancelFree(id, 'Dibatalkan dalam masa tenggang 2 menit');
+        return;
+      }
+      openModal(
+        'Alasan Pembatalan (Wajib)',
+        `
+        <form onsubmit="submitLateCancel(event, '${o.id}')" class="space-y-3">
+          <p class="text-xs text-rose-700 bg-rose-50 border border-rose-200 p-2.5 rounded-xl">Masa tenggang 2 menit sudah habis. Pembatalan ini tercatat dan menurunkan skor keandalan.</p>
+          <select id="late-reason" class="w-full px-3 py-2 text-xs font-semibold border border-zinc-200 rounded-xl outline-none">
+            <option value="Antrean terlalu panjang">Antrean terlalu panjang</option>
+            <option value="Mendadak masuk kelas">Mendadak masuk kelas</option>
+            <option value="Berubah pikiran">Berubah pikiran</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Konfirmasi Batal</button>
+        </form>
+        `
+      );
+    }
+
+    function submitLateCancel(e, id) {
+      e.preventDefault();
+      const reason = document.getElementById('late-reason').value;
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.status = 'batal';
+      o.cancelReason = reason;
+      o.messages.push({ system: true, text: `Dibatalkan pasca tenggang: ${reason}.`, time: nowTimeStr() });
+      saveState();
+      closeModal();
+      showToast('Pesanan dibatalkan.', 'warning');
+      render();
+    }
+
+    function markStokHabis(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.status = 'stok_habis';
+      o.stokHabisTs = Date.now();
+      o.messages.push({ system: true, text: 'Jastiper melaporkan stok habis. Menunggu keputusan Penitip (5 mnt).', time: nowTimeStr() });
+      saveState();
+      showToast('Sub-status: Stok Habis di Warung.', 'warning');
+      render();
+    }
+
+    function openGantiMenuModal(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      openModal(
+        'Ganti Menu Serupa',
+        `
+        <form onsubmit="submitGantiMenu(event, '${o.id}')" class="space-y-3">
+          <input id="gm-input" type="text" required value="${escapeHtml(o.pesanan)}" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Simpan &amp; Lanjutkan</button>
+        </form>
+        `
+      );
+    }
+
+    function submitGantiMenu(e, id) {
+      e.preventDefault();
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.pesanan = document.getElementById('gm-input').value.trim();
+      o.status = 'sepakat';
+      o.messages.push({ system: true, text: `Penitip mengganti menu menjadi: ${o.pesanan}.`, time: nowTimeStr() });
+      saveState();
+      closeModal();
+      showToast('Menu diperbarui, kembali ke status Sepakat.');
+      render();
+    }
+
+    function openMulaiBeliModal(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      openModal(
+        'Mulai Beli & Unggah Bukti Nota',
+        `
+        <form onsubmit="submitMulaiBeli(event, '${o.id}')" class="space-y-3">
+          <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
+            Estimasi: <strong>${formatRp(o.estimasi)}</strong> • Batas toleransi: <strong>+${formatRp(o.toleransi)}</strong> (maks. ${formatRp(o.estimasi + o.toleransi)})
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Harga Riil Warung (Rp)</label>
+            <input id="mb-harga" type="number" required value="${o.estimasi}" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none focus:border-emerald-600" />
+            <div class="text-[10px] text-zinc-400 mt-1">Tip demo: coba isi lebih besar dari ${formatRp(o.estimasi + o.toleransi)} untuk menguji peringatan selisih harga.</div>
+          </div>
+          <label class="block w-full py-2 px-3 rounded-xl border border-dashed border-zinc-300 bg-zinc-50 text-center text-xs font-bold text-zinc-700 cursor-pointer">
+            Unggah Foto Nota (Opsional)
+            <input type="file" accept="image/*" class="hidden" onchange="uploadTempNota(event, '${o.id}')" />
+          </label>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Pakai Foto Nota Simulasi &amp; Lanjut</button>
+        </form>
+        `
+      );
+    }
+
+    function uploadTempNota(e, id) {
+      const file = e.target.files?.[0];
+      const o = state.orders.find((x) => x.id === id);
+      if (!file || !o) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        o.notaDataUrl = reader.result;
+        saveState();
+        showToast('Foto nota berhasil dipilih.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitMulaiBeli(e, id) {
+      e.preventDefault();
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      const hargaRiil = Number(document.getElementById('mb-harga').value);
+      o.hargaRiil = hargaRiil;
+      o.notaUploaded = true;
+      o.status = 'dibeli';
+      if (hargaRiil > o.estimasi + o.toleransi) {
+        o.selisihStatus = 'pending';
+        o.messages.push({ system: true, text: `Selisih harga! Harga riil ${formatRp(hargaRiil)} melebihi batas toleransi. Menunggu konfirmasi Penitip.`, time: nowTimeStr() });
+        showToast('Selisih harga melebihi toleransi! Konfirmasi dikirim ke chat.', 'warning');
+      } else {
+        o.selisihStatus = 'approved';
+        o.messages.push({ system: true, text: `Status: Sedang Dibeli (${formatRp(hargaRiil)}). Bukti nota diunggah.`, time: nowTimeStr() });
+        showToast('Status: Sedang Dibeli (pembatalan sepihak dikunci).');
+      }
+      markDemo('bought');
+      saveState();
+      closeModal();
+      render();
+    }
+
+    function approveSelisih(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.selisihStatus = 'approved';
+      o.messages.push({ system: true, text: `Penitip menyetujui harga riil ${formatRp(o.hargaRiil)}.`, time: nowTimeStr() });
+      saveState();
+      showToast('Harga riil disetujui!');
+      render();
+    }
+
+    function openQrisModal(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      const total = (o.hargaRiil !== null ? o.hargaRiil : o.estimasi) + o.biayaJasa;
+      openModal(
+        'Pembayaran QRIS / Transfer',
+        `
+        <div class="space-y-3">
+          ${svgQRIS(total)}
+          <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-600 text-center">
+            Tujuan: <strong class="text-zinc-900">${escapeHtml(o.jastiper.nama)}</strong> (${escapeHtml(o.metodeBayar)})
+          </div>
+          <button onclick="markPaid('${o.id}');closeModal();" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+            Konfirmasi Sudah Bayar
+          </button>
+        </div>
+        `
+      );
+    }
+
+    function markPaid(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.paidStatus = 'paid';
+      o.buktiBayar = true;
+      o.messages.push({ system: true, text: `Pembayaran ${o.metodeBayar} telah dikonfirmasi.`, time: nowTimeStr() });
+      saveState();
+      showToast('Pembayaran dikonfirmasi!');
+      render();
+    }
+
+    function openOperModal(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      const hargaModal = o.hargaRiil || o.estimasi;
+      openModal(
+        'Oper Pesanan (Flash Takeover)',
+        `
+        <form onsubmit="submitOper(event, '${o.id}')" class="space-y-3">
+          <p class="text-xs text-zinc-600">Alihkan pesanan yang sudah terlanjur dibeli ke papan <strong>Oper Pesanan</strong> di Beranda agar tidak mubazir.</p>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Harga Oper / Diskon (Rp)</label>
+            <input id="op-harga" type="number" required value="${Math.max(5000, hargaModal - 3000)}" class="w-full px-3 py-2 text-sm border border-zinc-200 rounded-xl outline-none" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 text-white text-xs font-bold">Tayangkan ke Oper Pesanan</button>
+        </form>
+        `
+      );
+    }
+
+    function submitOper(e, id) {
+      e.preventDefault();
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      state.operPesanan.unshift({
+        id: 'op-' + Date.now(),
+        lokasi: o.lokasi,
+        pesanan: o.pesanan,
+        hargaModal: o.hargaRiil || o.estimasi,
+        hargaOper: Number(document.getElementById('op-harga').value),
+        titikAmbil: o.detailLokasi,
+        jastiper: o.jastiper,
+        catatan: 'Oper pesanan darurat agar makanan tidak mubazir.',
+      });
+      o.status = 'dioper';
+      o.messages.push({ system: true, text: 'Pesanan dipindahkan ke papan Oper Pesanan.', time: nowTimeStr() });
+      saveState();
+      closeModal();
+      showToast('Pesanan tayang di papan Oper Pesanan!', 'warning');
+      render();
+    }
+
+    function markArrived(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.status = 'sampai';
+      o.sampaiTs = Date.now();
+      o.messages.push({ system: true, text: `Jastiper sudah sampai di ${o.detailLokasi}. Timer No-Show 10 menit aktif.`, time: nowTimeStr() });
+      saveState();
+      showToast('Status: Sudah Sampai & Serah Terima.');
+      render();
+    }
+
+    function fastForwardNoShow(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.sampaiTs = Date.now() - 610000;
+      saveState();
+      showToast('Simulasi: timer No-Show 10 menit telah habis.', 'warning');
+      render();
+    }
+
+    function verifyPin(e, id) {
+      e.preventDefault();
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      const val = (document.getElementById('pin-input')?.value || '').trim();
+      if (val !== o.pin) {
+        showToast('PIN tidak cocok! Cek di tampilan Lihat sebagai Penitip.', 'error');
+        return;
+      }
+      o.status = 'selesai';
+      o.messages.push({ system: true, text: 'PIN 4 digit terverifikasi. Pesanan selesai!', time: nowTimeStr() });
+      const user = getCurrentUser();
+      if (user) user.transaksiSukses += 1;
+      markDemo('payPin');
+      saveState();
+      showToast('PIN cocok! Pesanan selesai.');
+      render();
+    }
+
+    function doSafeDrop(id) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.status = 'selesai';
+      o.safeDrop = true;
+      o.messages.push({ system: true, text: 'Pesanan ditinggalkan di titik aman (Safe Drop). Akun Penitip dibekukan sementara.', time: nowTimeStr() });
+      const pen = state.users.find((u) => u.id === o.penitip.id);
+      if (pen) pen.frozen = true;
+      saveState();
+      showToast('Safe Drop dicatat.', 'warning');
+      render();
+    }
+
+    function submitOrderRating(e, id) {
+      e.preventDefault();
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      const bintang = Number(new FormData(e.target).get('bintang')) || 5;
+      const komentar = document.getElementById('rating-komen').value.trim() || 'Amanah dan sesuai.';
+      const isPenitip = o.viewAs === 'penitip';
+      if (isPenitip) {
+        o.ratingByPenitip = { bintang, komentar };
+      } else {
+        o.ratingByJastiper = { bintang, komentar };
+      }
+      const user = getCurrentUser();
+      if (user) {
+        user.ulasan.unshift({ dari: isPenitip ? 'Penitip' : 'Jastiper', peran: o.viewAs, bintang, komentar });
+      }
+      if (o.ratingByPenitip || o.ratingByJastiper) {
+        markDemo('rating');
+      }
+      saveState();
+      showToast(`Rating ${bintang}★ berhasil disimpan!`);
+      render();
+    }
+
+    function sendChat(e, id) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const txt = (inp?.value || '').trim();
+      if (!txt) return;
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.messages.push({ sender: o.viewAs === 'penitip' ? 'Penitip' : 'Jastiper', text: txt, time: nowTimeStr() });
+      saveState();
+      render();
+    }
+
+    function sendQuickChat(id, txt) {
+      const o = state.orders.find((x) => x.id === id);
+      if (!o) return;
+      o.messages.push({ sender: o.viewAs === 'penitip' ? 'Penitip' : 'Jastiper', text: txt, time: nowTimeStr() });
+      saveState();
+      render();
+    }
+
+    function startOrderTimers() {
+      const tick = () => {
+        const dEl = document.getElementById('timer-deal');
+        if (dEl) {
+          const left = Math.max(0, 120 - Math.floor((Date.now() - Number(dEl.dataset.ts)) / 1000));
+          dEl.textContent = left > 0 ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : 'Habis (wajib alasan)';
+        }
+        const sEl = document.getElementById('timer-stok');
+        if (sEl) {
+          const left = Math.max(0, 300 - Math.floor((Date.now() - Number(sEl.dataset.ts)) / 1000));
+          sEl.textContent = `Sisa ${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+        }
+        const nEl = document.getElementById('timer-noshow');
+        if (nEl) {
+          const left = Math.max(0, 600 - Math.floor((Date.now() - Number(nEl.dataset.ts)) / 1000));
+          nEl.textContent = left > 0 ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : 'Habis';
+          const btn = document.getElementById('btn-safedrop');
+          if (btn) btn.classList.toggle('hidden', left > 0);
+        }
+      };
+      tick();
+      liveTimer = setInterval(tick, 1000);
+    }
+
+    // =========================================================================
+    // PROFIL TAB (PUBLIK VS PRIVAT)
+    // =========================================================================
+    function renderProfil(user) {
+      return `
+        <div class="p-3.5 space-y-3 anim-fade">
+          <div class="grid grid-cols-2 gap-1 bg-zinc-200/80 p-1 rounded-xl">
+            <button onclick="state.profileSubTab='publik';saveState();render();" class="py-1.5 rounded-lg text-xs font-bold ${state.profileSubTab === 'publik' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600'}">Profil Publik</button>
+            <button onclick="state.profileSubTab='privat';saveState();render();" class="py-1.5 rounded-lg text-xs font-bold ${state.profileSubTab === 'privat' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600'}">Data Privat &amp; Verifikasi</button>
+          </div>
+
+          ${state.profileSubTab === 'publik' ? `
+            <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-zinc-900 text-white font-bold text-lg flex items-center justify-center shrink-0">${escapeHtml(user.namaPanggilan[0])}</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-base text-zinc-900">${escapeHtml(user.namaPanggilan)}</span>
+                    ${user.verified ? svgVerifiedBadge(14) : ''}
+                  </div>
+                  <div class="text-xs text-zinc-500">${escapeHtml(user.fakultas)} • ${escapeHtml(user.prodi)}${user.showAngkatan ? ' • ' + escapeHtml(user.angkatan) : ''}</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-zinc-100">
+                <div><div class="text-sm font-extrabold text-zinc-900">★ ${user.ratingPenitip}</div><div class="text-[10px] text-zinc-500">Penitip</div></div>
+                <div><div class="text-sm font-extrabold text-zinc-900">★ ${user.ratingJastiper}</div><div class="text-[10px] text-zinc-500">Jastiper</div></div>
+                <div><div class="text-sm font-extrabold text-emerald-700">${user.transaksiSukses}</div><div class="text-[10px] text-zinc-500">Selesai</div></div>
+              </div>
+            </div>
+
+            <div class="bg-white border border-zinc-200 rounded-2xl p-3.5 space-y-2 shadow-sm">
+              <div class="text-xs font-bold text-zinc-900">Riwayat Ulasan</div>
+              ${user.ulasan.length
+                ? user.ulasan.map((u) => `<div class="p-2.5 rounded-xl bg-zinc-50 text-xs space-y-0.5"><div class="font-bold text-zinc-800">${escapeHtml(u.dari)} • ${u.bintang}★</div><div class="text-zinc-600">${escapeHtml(u.komentar)}</div></div>`).join('')
+                : `<div class="text-xs text-zinc-500">Belum ada ulasan.</div>`
+              }
+            </div>
+          ` : `
+            <div class="bg-white border border-zinc-200 rounded-2xl p-4 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-zinc-900">Status Verifikasi</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${user.verified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                  ${user.verified ? 'Mahasiswa Terverifikasi' : 'Menunggu Verifikasi'}
+                </span>
+              </div>
+              <div class="space-y-1.5 text-xs">
+                <div class="flex justify-between"><span class="text-zinc-500">NIM Lengkap</span><span class="font-mono font-bold">${escapeHtml(user.nim)}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-500">WhatsApp</span><span class="font-mono font-bold">${escapeHtml(user.wa)}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Email</span><span class="font-medium">${escapeHtml(user.email)}</span></div>
+                <div class="flex justify-between"><span class="text-zinc-500">Batas Transaksi</span><span class="font-bold text-amber-700">${user.transaksiSukses === 0 ? 'Maks. Rp50.000 (Akun Baru)' : 'Standar'}</span></div>
+              </div>
+              ${!user.verified ? `<button onclick="simulateAdminVerify('${user.id}');state.authScreen='app';saveState();render();" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Simulasikan Admin: Setujui KTM</button>` : ''}
+            </div>
+          `}
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="switchRole(getCurrentUser().role === 'penitip' ? 'jastiper' : 'penitip')" class="py-2.5 rounded-xl bg-white border border-zinc-200 text-zinc-800 text-xs font-bold">Ganti Peran</button>
+            <button onclick="logout()" class="py-2.5 rounded-xl bg-white border border-zinc-200 text-zinc-800 text-xs font-bold">Keluar Akun</button>
+          </div>
+          <button onclick="openResetConfirm()" class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+            Reset Data Demo (Mulai dari Awal)
+          </button>
+        </div>
+      `;
+    }
+
+    function logout() {
+      state.currentUserId = null;
+      state.authScreen = 'landing';
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // DRAWER PANDUAN DEMO PPT (7/7)
+    // =========================================================================
+    function openDemoChecklistModal() {
+      const items = [
+        ['reg', 'Registrasi akun baru (data privat vs publik)'],
+        ['verify', 'Verifikasi KTM admin (badge Mahasiswa Terverifikasi)'],
+        ['create', 'Buat Request / Ikut Open Jastip (toleransi Rp2.000)'],
+        ['deal', 'Kesepakatan (Deal) antara Penitip & Jastiper'],
+        ['bought', 'Status "Sedang Dibeli" + foto nota (kunci batal / selisih)'],
+        ['payPin', 'Pembayaran QRIS / Transfer & verifikasi PIN 4 digit'],
+        ['rating', 'Rating dua arah selesai'],
+      ];
+      openModal(
+        `Panduan Demo Alur PPT (${demoDoneCount()}/7)`,
+        `
+        <div class="space-y-2">
+          ${items.map(([k, label], i) => {
+            const done = state.demoChecklist[k];
+            return `
+              <div class="flex items-center gap-2.5 p-2.5 rounded-xl border ${done ? 'bg-emerald-50 border-emerald-200' : 'bg-zinc-50 border-zinc-200'}">
+                <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${done ? 'bg-emerald-600 text-white' : 'bg-zinc-200 text-zinc-600'}">
+                  ${done ? '✓' : i + 1}
+                </div>
+                <span class="text-xs ${done ? 'font-bold text-emerald-900' : 'text-zinc-700'}">${label}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <button onclick="openResetConfirm()" class="w-full py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-bold mt-2">
+          Reset Data Demo
+        </button>
+        `
+      );
+    }
+
+    function openResetConfirm() {
+      openModal(
+        'Reset Data Demo?',
+        `
+        <div class="space-y-3">
+          <p class="text-xs text-zinc-600">Semua akun baru, pesanan, chat, dan progres checklist demo akan dikembalikan ke kondisi awal (halaman Landing/Registrasi).</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="closeModal()" class="py-2.5 rounded-xl bg-zinc-100 text-zinc-700 text-xs font-bold">Batal</button>
+            <button onclick="resetAllData()" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Reset</button>
+          </div>
+        </div>
+        `
+      );
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      saveState();
+      closeModal();
+      showToast('Data demo direset. Siap demonstrasi dari awal!');
+      render();
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
